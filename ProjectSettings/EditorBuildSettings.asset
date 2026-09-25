@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/DartGame/Scenes/DartGame.unity
+    guid: 0cfc033c6b45449dab1b518defbcd243
+  - enabled: 1
     path: Assets/Scenes/MainMenu.unity
     guid: dcd7e7cf74fa2da41862cdee86263265
   - enabled: 1
