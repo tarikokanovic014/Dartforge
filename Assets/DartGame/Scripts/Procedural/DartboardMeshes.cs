@@ -99,6 +99,87 @@ namespace DartGame
             return mesh;
         }
 
+        /// <summary>
+        /// DARTFORGE print on the catch ring (as on the website board): a thin red circle and the name three times
+        /// around the ring with small diamonds in between. Flat ribbons just in front of the foam.
+        /// </summary>
+        public static MeshData SurroundPrint()
+        {
+            var mesh = new MeshData();
+            float z = SurroundFrontZ - 0.0004f;
+            Vector3 n = Vector3.back;
+
+            void Ribbon(Vector2 a, Vector2 b, float halfWidth)
+            {
+                Vector2 d = b - a;
+                float len = d.magnitude;
+                if (len < 1e-6f) return;
+                d /= len;
+                Vector2 side = new Vector2(-d.y, d.x) * halfWidth;
+                a -= d * halfWidth * 0.8f;
+                b += d * halfWidth * 0.8f;
+                int i0 = mesh.AddVertex(new Vector3(a.x - side.x, a.y - side.y, z), n, Vector2.zero);
+                int i1 = mesh.AddVertex(new Vector3(b.x - side.x, b.y - side.y, z), n, Vector2.zero);
+                int i2 = mesh.AddVertex(new Vector3(b.x + side.x, b.y + side.y, z), n, Vector2.zero);
+                int i3 = mesh.AddVertex(new Vector3(a.x + side.x, a.y + side.y, z), n, Vector2.zero);
+                MeshBuilders.AddOriented(mesh, 0, i0, i1, i2, i3);
+            }
+
+            // Circle line.
+            const float lineRadius = 0.3215f;
+            const int segments = 256;
+            for (int i = 0; i < segments; i++)
+            {
+                Vector2 a = BoardGeometry.PointAt(i * 360f / segments, lineRadius);
+                Vector2 b = BoardGeometry.PointAt((i + 1) * 360f / segments, lineRadius);
+                Ribbon(a, b, 0.0012f);
+            }
+
+            // Name three times: centred at 0, 120 and 240 degrees, letters standing on the ring (up = outwards).
+            const float textRadius = 0.3375f;
+            const float cap = 0.0115f;
+            var strokes = StrokeFont.Layout("DARTFORGE", 0.18f);
+            var bounds = StrokeFont.Bounds(strokes);
+            for (int k = 0; k < 3; k++)
+            {
+                float centre = k * 120f;
+                foreach (var stroke in strokes)
+                {
+                    Vector2 prev = Vector2.zero;
+                    for (int i = 0; i < stroke.Count; i++)
+                    {
+                        Vector2 q = (stroke[i] - bounds.center) * cap;
+                        Vector2 p = BoardGeometry.PointAt(centre + q.x / textRadius * Mathf.Rad2Deg, textRadius + q.y);
+                        if (i > 0) Ribbon(prev, p, cap * 0.075f);
+                        prev = p;
+                    }
+                }
+
+                // Diamond between the names.
+                float a = centre + 60f;
+                Vector2 c = BoardGeometry.PointAt(a, textRadius);
+                Vector2 radial = c.normalized, tangent = new Vector2(radial.y, -radial.x);
+                const float size = 0.0042f;
+                int ci = mesh.AddVertex(new Vector3(c.x, c.y, z), n, Vector2.zero);
+                var tips = new int[8];
+                for (int t = 0; t < 8; t++)
+                {
+                    float ang = t * Mathf.PI * 0.25f;
+                    float r = t % 2 == 0 ? size : size * 0.32f;
+                    Vector2 p = c + (radial * Mathf.Cos(ang) + tangent * Mathf.Sin(ang)) * r;
+                    tips[t] = mesh.AddVertex(new Vector3(p.x, p.y, z), n, Vector2.zero);
+                }
+                for (int t = 0; t < 8; t++)
+                {
+                    int i1 = tips[t], i2 = tips[(t + 1) % 8];
+                    Vector3 geo = Vector3.Cross(mesh.Vertices[i1] - mesh.Vertices[ci], mesh.Vertices[i2] - mesh.Vertices[ci]);
+                    if (Vector3.Dot(geo, n) >= 0f) mesh.AddTriangle(0, ci, i1, i2);
+                    else mesh.AddTriangle(0, ci, i2, i1);
+                }
+            }
+            return mesh;
+        }
+
         /// <summary>Black EVA catch ring around the board. Front uses planar UVs for the foam normal map.</summary>
         public static MeshData Surround(int segments = 160)
         {

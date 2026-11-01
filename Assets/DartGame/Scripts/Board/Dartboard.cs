@@ -42,6 +42,8 @@ namespace DartGame
             AddPart("Spider", DartboardMeshes.Spider(), new[] { wire }, true);
             AddPart("Numbers", DartboardMeshes.Numbers(), new[] { wire }, true);
             AddPart("Surround", DartboardMeshes.Surround(), new[] { foam }, true);
+            var print = MaterialFactory.Lit("Surround Print", new Color(0.86f, 0.2f, 0.2f), 0f, 0.3f);
+            AddPart("Surround Print", DartboardMeshes.SurroundPrint(), new[] { print }, false).shadowCastingMode = ShadowCastingMode.Off;
 
             // Proxy collider for darts that fall off the board.
             var col = gameObject.AddComponent<BoxCollider>();
@@ -49,7 +51,7 @@ namespace DartGame
             col.size = new Vector3(DartboardMeshes.SurroundOuterRadius * 2f, DartboardMeshes.SurroundOuterRadius * 2f, BoardGeometry.BoardThickness);
         }
 
-        void AddPart(string name, MeshData data, Material[] materials, bool tangents)
+        MeshRenderer AddPart(string name, MeshData data, Material[] materials, bool tangents)
         {
             var go = new GameObject(name);
             go.transform.SetParent(transform, false);
@@ -58,6 +60,7 @@ namespace DartGame
             r.sharedMaterials = materials;
             r.shadowCastingMode = ShadowCastingMode.On;
             r.receiveShadows = true;
+            return r;
         }
 
         public HitResult Score(Vector2 boardPoint) => BoardGeometry.Score(boardPoint);

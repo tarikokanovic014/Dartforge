@@ -1623,6 +1623,14 @@ input[type='range']::-moz-range-thumb {
   box-shadow: 0 0 0 6px rgba(255, 59, 59, 0.15), 0 0 20px rgba(255, 59, 59, 0.7);
   animation: pulse 1.6s infinite;
 }
+.road-dot.done {
+  border-color: var(--green);
+  background: var(--green);
+  box-shadow: 0 0 0 5px rgba(22, 163, 90, 0.15);
+}
+.road-dot.done + small em {
+  color: #4ade80;
+}
 .road-item small {
   font-family: var(--mono);
   font-size: 0.72rem;

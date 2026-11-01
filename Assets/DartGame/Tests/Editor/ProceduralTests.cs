@@ -126,7 +126,8 @@ namespace DartGame.Tests
             {
                 ProceduralAudio.BoardThud(1), ProceduralAudio.WireClink(2), ProceduralAudio.DartClack(3),
                 ProceduralAudio.FloorClatter(4), ProceduralAudio.Whoosh(5), ProceduralAudio.PullOut(6),
-                ProceduralAudio.UiClick(7), ProceduralAudio.Applause(8, 1.5f, 10), ProceduralAudio.RoomTone(9, 3f)
+                ProceduralAudio.UiClick(7), ProceduralAudio.Applause(8, 1.5f, 10), ProceduralAudio.RoomTone(9, 3f),
+                ProceduralAudio.Fanfare(10)
             };
             foreach (var s in sounds)
             {

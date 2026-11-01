@@ -138,7 +138,7 @@ namespace DartGame
             BoxPart("Frame Left", new Vector3(-half - 0.015f, 0f, fz), new Vector3(0.03f, half * 2f, frameDepth), m_Walnut, 1.6f, true, cab);
             BoxPart("Frame Right", new Vector3(half + 0.015f, 0f, fz), new Vector3(0.03f, half * 2f, frameDepth), m_Walnut, 1.6f, true, cab);
 
-            m_ChalkLeftTex = TextureFactory.Create(MaterialTextures.Chalkboard(512, 1024, new[] { "DARTS" }, 1), "Chalk_L", true, TextureWrapMode.Clamp);
+            m_ChalkLeftTex = TextureFactory.Create(MaterialTextures.Chalkboard(512, 1024, new[] { "DART", "FORGE" }, 1), "Chalk_L", true, TextureWrapMode.Clamp);
             m_ChalkRightTex = TextureFactory.Create(MaterialTextures.Chalkboard(512, 1024, new[] { "GAME ON" }, 2), "Chalk_R", true, TextureWrapMode.Clamp);
             m_ChalkLeft = MaterialFactory.Lit("Chalkboard L", Color.white, 0f, 0.08f, m_ChalkLeftTex);
             m_ChalkRight = MaterialFactory.Lit("Chalkboard R", Color.white, 0f, 0.08f, m_ChalkRightTex);
@@ -303,9 +303,9 @@ namespace DartGame
             root.localPosition = new Vector3(DartProjectile.RoomMin.x + 0.04f, 1.95f, -1.6f);
             root.localRotation = Quaternion.AngleAxis(90f, Vector3.up); // faces +X into the room
 
-            var strokes = StrokeFont.Layout("DARTS", 0.25f);
+            var strokes = StrokeFont.Layout("DARTFORGE", 0.22f);
             var bounds = StrokeFont.Bounds(strokes);
-            float cap = 0.24f;
+            float cap = 0.15f;
             var tubes = new MeshData();
             foreach (var s in strokes)
             {
@@ -316,9 +316,10 @@ namespace DartGame
                     // Mirror X because the sign faces the room from the left wall.
                     pts.Add(new Vector3(-q.x, q.y, 0f));
                 }
-                MeshBuilders.Tube(tubes, pts, 0.0065f, 10, 0, 35f);
+                MeshBuilders.Tube(tubes, pts, 0.0052f, 10, 0, 35f);
             }
-            var neon = MaterialFactory.Emissive("Neon", new Color(1f, 0.3f, 0.6f), new Color(9f, 1.2f, 3.6f));
+            // DARTFORGE red (#ff3b3b) like the accent light on the website.
+            var neon = MaterialFactory.Emissive("Neon", new Color(1f, 0.32f, 0.3f), new Color(9.5f, 1.3f, 1.2f));
             Part("Tubes", tubes, new[] { neon }, root, false).transform.localPosition = new Vector3(0f, 0f, 0.025f);
             var back = new MeshData();
             MeshBuilders.Box(back, Vector3.zero, new Vector3(bounds.width * cap + 0.12f, cap + 0.12f, 0.012f), Quaternion.identity, 1f);
@@ -329,7 +330,7 @@ namespace DartGame
             lightGo.transform.localPosition = new Vector3(0f, 0f, -0.25f);
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = new Color(1f, 0.25f, 0.55f);
+            light.color = new Color(1f, 0.23f, 0.23f);
             light.intensity = 1.1f;
             light.range = 2.6f;
             light.shadows = LightShadows.None;

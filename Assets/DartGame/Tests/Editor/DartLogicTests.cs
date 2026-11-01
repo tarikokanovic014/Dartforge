@@ -238,6 +238,132 @@ namespace DartGame.Tests
             game.Players[0].Remaining = 32;
             Assert.AreEqual("D16", game.CpuTarget(game.Players[0]).Label);
         }
+
+        static void Visit(GameMode game, params HitResult[] darts)
+        {
+            foreach (var d in darts) game.RegisterDart(d, Vector2.zero);
+            if (!game.IsFinished && game.RoundLimitWinner == null) game.NextPlayer();
+        }
+
+        [Test]
+        public void ShanghaiCountsOnlyTheRoundNumber()
+        {
+            var game = (ShanghaiMode)GameMode.Create(Settings(GameType.Shanghai));
+            game.Begin();
+            Assert.AreEqual(1, game.TargetNumber);
+            Visit(game, HitResult.Treble(1), HitResult.Single(20), HitResult.Double(1));
+            Assert.AreEqual(5, game.Players[0].GamePoints, "T1 + D1, the 20 does not count");
+            Visit(game, HitResult.Single(1), HitResult.Single(1), HitResult.Miss);
+            Assert.AreEqual(2, game.Players[1].GamePoints);
+            Assert.AreEqual(2, game.TargetNumber, "Round 2 is played on the 2");
+            Visit(game, HitResult.Treble(2), HitResult.Treble(1), HitResult.Miss);
+            Assert.AreEqual(11, game.Players[0].GamePoints);
+        }
+
+        [Test]
+        public void ShanghaiWinsAtOnce()
+        {
+            var game = GameMode.Create(Settings(GameType.Shanghai));
+            game.Begin();
+            game.RegisterDart(HitResult.Single(1), Vector2.zero);
+            game.RegisterDart(HitResult.Treble(1), Vector2.zero);
+            var r = game.RegisterDart(HitResult.Double(1), Vector2.zero);
+            Assert.AreEqual(DartOutcome.MatchWon, r.Outcome);
+            Assert.AreEqual("SHANGHAI!", r.Message);
+            Assert.AreEqual(game.Players[0], game.Winner);
+        }
+
+        [Test]
+        public void ShanghaiMostPointsWinAfterLastRound()
+        {
+            var game = GameMode.Create(Settings(GameType.Shanghai));
+            game.Begin();
+            for (int round = 1; round <= 7; round++)
+            {
+                Visit(game, HitResult.Single(round), HitResult.Miss, HitResult.Miss);
+                Visit(game, HitResult.Treble(round), HitResult.Miss, HitResult.Miss);
+            }
+            Assert.IsNotNull(game.RoundLimitWinner, "After round 7 the game is over");
+            Assert.AreEqual(game.Players[1], game.RoundLimitWinner);
+            Assert.AreEqual(DartOutcome.MatchWon, game.AwardRoundLimitLeg());
+            Assert.AreEqual(game.Players[1], game.Winner);
+            Assert.AreEqual(84, game.Players[1].GamePoints);
+        }
+
+        [Test]
+        public void ShanghaiCpuGoesForTheMissingBed()
+        {
+            var game = GameMode.Create(Settings(GameType.Shanghai, 1));
+            game.Begin();
+            game.RegisterDart(HitResult.Treble(1), Vector2.zero);
+            game.RegisterDart(HitResult.Single(1), Vector2.zero);
+            Assert.AreEqual("D1", game.CpuTarget(game.Players[0]).Label);
+        }
+
+        [Test]
+        public void Bobs27AddsAndSubtracts()
+        {
+            var game = GameMode.Create(Settings(GameType.Bobs27, 1));
+            game.Begin();
+            var p = game.Players[0];
+            Assert.AreEqual(27, p.GamePoints);
+            Visit(game, HitResult.Double(1), HitResult.Single(1), HitResult.Double(1));
+            Assert.AreEqual(31, p.GamePoints, "Two hits on D1 = +4");
+            game.RegisterDart(HitResult.Single(2), Vector2.zero);
+            game.RegisterDart(HitResult.Double(3), Vector2.zero);
+            var r = game.RegisterDart(HitResult.Miss, Vector2.zero);
+            Assert.AreEqual(DartOutcome.VisitComplete, r.Outcome);
+            Assert.AreEqual(27, p.GamePoints, "No D2 in round 2 = -4");
+            Assert.AreEqual(-4, game.VisitScore);
+            Assert.IsFalse(string.IsNullOrEmpty(r.Message));
+        }
+
+        [Test]
+        public void Bobs27PlayerIsOutAtZero()
+        {
+            var game = GameMode.Create(Settings(GameType.Bobs27, 1));
+            game.Begin();
+            var p = game.Players[0];
+            // 27 - 2 - 4 - 6 - 8 = 7, then -10 in round 5.
+            for (int i = 0; i < 4; i++) Visit(game, HitResult.Miss, HitResult.Miss, HitResult.Miss);
+            Assert.AreEqual(7, p.GamePoints);
+            Assert.IsFalse(p.IsOut);
+            Visit(game, HitResult.Miss, HitResult.Miss, HitResult.Miss);
+            Assert.IsTrue(p.IsOut);
+            Assert.IsNotNull(game.RoundLimitWinner, "The single player game ends when the player is out");
+            Assert.AreEqual(DartOutcome.MatchWon, game.AwardRoundLimitLeg());
+        }
+
+        [Test]
+        public void Bobs27SkipsPlayersThatAreOut()
+        {
+            var game = GameMode.Create(Settings(GameType.Bobs27, 2));
+            game.Begin();
+            var a = game.Players[0];
+            var b = game.Players[1];
+            a.GamePoints = 1;
+            Visit(game, HitResult.Miss, HitResult.Miss, HitResult.Miss); // a is out
+            Assert.IsTrue(a.IsOut);
+            Visit(game, HitResult.Double(1), HitResult.Miss, HitResult.Miss); // b, round 1
+            Assert.AreEqual(1, game.CurrentIndex, "a is skipped");
+            Assert.AreEqual(2, game.Round);
+            Assert.AreEqual("D2", game.CpuTarget(b).Label);
+        }
+
+        [Test]
+        public void Bobs27EndsWithTheBull()
+        {
+            var game = GameMode.Create(Settings(GameType.Bobs27, 1));
+            game.Begin();
+            var p = game.Players[0];
+            for (int round = 1; round <= 20; round++)
+                Visit(game, HitResult.Double(round), HitResult.Miss, HitResult.Miss);
+            Assert.AreEqual("Bull", game.CpuTarget(p).Label);
+            Assert.IsNull(game.RoundLimitWinner);
+            Visit(game, HitResult.Double(25), HitResult.Double(25), HitResult.Miss);
+            Assert.AreEqual(27 + 420 + 100, p.GamePoints);
+            Assert.AreEqual(p, game.RoundLimitWinner);
+        }
     }
 
     public class DartPhysicsTests
@@ -256,6 +382,19 @@ namespace DartGame.Tests
                 Assert.Greater(m.CenterOfMass, m.TipEnd, d.name);
                 Assert.Less(m.CenterOfMass, m.BarrelEnd, d.name);
             }
+        }
+
+        [Test]
+        public void WebsitePresetsHaveTheirWebsiteWeights()
+        {
+            var expected = new Dictionary<string, float>
+            {
+                { "Torpedo Pro", 22f }, { "Stealth", 24f }, { "Goldfinger", 23f }, { "Old School", 20f }, { "Ice", 21f }
+            };
+            var presets = DartCatalog.CreateWebsitePresets();
+            Assert.AreEqual(expected.Count, presets.Count);
+            foreach (var d in presets)
+                Assert.AreEqual(expected[d.name], DartPhysicalModel.Compute(d).NominalWeightGrams, 0.25f, d.name);
         }
 
         [Test]

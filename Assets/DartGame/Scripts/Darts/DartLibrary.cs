@@ -11,10 +11,13 @@ namespace DartGame
         [Serializable]
         class Data
         {
-            public int version = 1;
+            public int version = CurrentVersion;
             public string activeId = "";
             public List<DartDesign> designs = new List<DartDesign>();
         }
+
+        /// <summary>2: the DARTFORGE website presets were added.</summary>
+        const int CurrentVersion = 2;
 
         Data m_Data = new Data();
         readonly string m_Path;
@@ -24,7 +27,32 @@ namespace DartGame
         public DartLibrary(string path = null)
         {
             m_Path = path ?? Path.Combine(Application.persistentDataPath, "dart_designs.json");
+            if (path == null) MigrateFromOldProductName();
             Load();
+        }
+
+        /// <summary>
+        /// The project used to be called "My project (1)" by "DefaultCompany". Unity stores the save folder under
+        /// company/product, so darts built before the rename to DARTFORGE are copied over once.
+        /// </summary>
+        void MigrateFromOldProductName()
+        {
+            try
+            {
+                if (File.Exists(m_Path)) return;
+                var product = Directory.GetParent(Application.persistentDataPath);
+                var root = product?.Parent;
+                if (root == null) return;
+                string old = Path.Combine(root.FullName, "DefaultCompany", "My project (1)", "dart_designs.json");
+                if (!File.Exists(old)) return;
+                Directory.CreateDirectory(Path.GetDirectoryName(m_Path));
+                File.Copy(old, m_Path);
+                Debug.Log("DARTFORGE: Darts aus dem alten Speicherordner übernommen (" + old + ").");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("DARTFORGE: alte Darts konnten nicht übernommen werden. " + e.Message);
+            }
         }
 
         public IReadOnlyList<DartDesign> Designs => m_Data.designs;
@@ -99,6 +127,15 @@ namespace DartGame
                     {
                         foreach (var d in data.designs) d.Validate();
                         m_Data = data;
+                        if (m_Data.version < 2)
+                        {
+                            // Saved before the DARTFORGE presets existed: add them in front, keep everything else.
+                            var added = DartCatalog.CreateWebsitePresets();
+                            added.RemoveAll(p => m_Data.designs.Exists(d => d.name == p.name));
+                            m_Data.designs.InsertRange(0, added);
+                            m_Data.version = CurrentVersion;
+                            Save();
+                        }
                         return;
                     }
                 }
