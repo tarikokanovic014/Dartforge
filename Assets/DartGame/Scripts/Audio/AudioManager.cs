@@ -14,7 +14,8 @@ namespace DartGame
         Pull,
         Click,
         Applause,
-        FlightHit
+        FlightHit,
+        Fanfare
     }
 
     /// <summary>Plays the procedurally synthesised sounds through a small pool of 3D audio sources.</summary>
@@ -78,6 +79,7 @@ namespace DartGame
             Add(Sfx.Click, ProceduralAudio.UiClick(700));
             Add(Sfx.Applause, ProceduralAudio.Applause(800));
             Add(Sfx.FlightHit, ProceduralAudio.PullOut(900));
+            Add(Sfx.Fanfare, ProceduralAudio.Fanfare(950));
             Add((Sfx)(-1), ProceduralAudio.RoomTone(1000));
             return d;
         }

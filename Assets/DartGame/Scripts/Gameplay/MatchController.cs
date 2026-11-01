@@ -150,6 +150,12 @@ namespace DartGame
 
                     string label = info.Kind == LandingKind.BounceOut ? "Abpraller" : info.Kind == LandingKind.RobinHood ? "Robin Hood" : info.Hit.Label;
                     m_VisitLabels.Add(label);
+                    if (info.Kind == LandingKind.Board || info.Kind == LandingKind.Surround)
+                    {
+                        // Score pops up right at the dart, like on the DARTFORGE website.
+                        int value = info.Hit.Score;
+                        m_Ui.PopAt(m_Board.ToWorld(info.BoardPoint), info.Hit.Multiplier > 0 ? info.Hit.Label : "Miss", value > 0 ? "+" + value : "daneben");
+                    }
                     m_Ui.SetVisit(m_VisitLabels, m_Game.VisitScore, outcome == DartOutcome.Continue ? m_Game.Hint() : "");
                     m_Ui.RefreshScoreboard(m_Game);
                     DartFeedback(info, report);
@@ -170,11 +176,12 @@ namespace DartGame
                 else
                 {
                     m_Game.NextPlayer();
-                    if (m_Game is CricketMode cricket && cricket.RoundLimitWinner != null)
+                    if (m_Game.RoundLimitWinner != null)
                     {
-                        var winner = cricket.RoundLimitWinner;
-                        var result = cricket.AwardRoundLimitLeg();
-                        m_Ui.Message($"Rundenlimit – Leg an {winner.Name}", UIKit.Gold, 2.2f);
+                        var winner = m_Game.RoundLimitWinner;
+                        string text = m_Game.RoundLimitMessage(winner);
+                        var result = m_Game.AwardRoundLimitLeg();
+                        m_Ui.Message(text, UIKit.Gold, 2.4f);
                         yield return new WaitForSeconds(1.5f);
                         if (result == DartOutcome.MatchWon) break;
                         m_Game.StartNextLeg();
@@ -196,12 +203,15 @@ namespace DartGame
         {
             if (report.Outcome == DartOutcome.Bust)
             {
-                m_Ui.Message("Überworfen!", UIKit.Accent, 1.8f);
+                m_Ui.Message("Bust!", UIKit.Accent, 1.8f, "ÜBERWORFEN – DIE AUFNAHME ZÄHLT NICHT");
                 return;
             }
             if (report.Outcome == DartOutcome.LegWon || report.Outcome == DartOutcome.MatchWon)
             {
-                m_Ui.Message("Game Shot!", UIKit.Gold, 2.2f);
+                bool shanghai = report.Message == "SHANGHAI!";
+                m_Ui.Message(string.IsNullOrEmpty(report.Message) ? "Game Shot!" : report.Message, UIKit.Cream, 2.4f,
+                    report.Outcome == DartOutcome.MatchWon ? (shanghai ? "SINGLE · DOUBLE · TRIPLE" : "AND THE MATCH") : "AND THE LEG");
+                if (shanghai || m_Game is X01Mode) AudioManager.Ui(Sfx.Fanfare, 0.8f);
                 AudioManager.Ui(Sfx.Applause, 0.9f);
                 return;
             }
@@ -219,12 +229,13 @@ namespace DartGame
             {
                 if (score == 180)
                 {
-                    m_Ui.Message("ONE HUNDRED AND EIGHTY!", UIKit.Gold, 2.6f);
+                    m_Ui.Message("180!", UIKit.Cream, 2.8f, "ONE HUNDRED AND EIGHTY!");
+                    AudioManager.Ui(Sfx.Fanfare, 0.9f);
                     AudioManager.Ui(Sfx.Applause, 1f);
                 }
                 else if (score >= 100)
                 {
-                    m_Ui.Message(score.ToString(), UIKit.Gold, 1.6f);
+                    m_Ui.Message("TON!", UIKit.Sand, 1.8f, score + " PUNKTE");
                     if (score >= 140) AudioManager.Ui(Sfx.Applause, 0.5f);
                 }
             }
@@ -317,7 +328,8 @@ namespace DartGame
             if (m_Game == null || m_Room == null) return;
             var left = new List<string>();
             var right = new List<string>();
-            left.Add(m_Game.IsTraining ? "TRAINING" : m_Game is X01Mode x ? x.StartScore.ToString() : m_Game is CricketMode ? "CRICKET" : "CLOCK");
+            left.Add(m_Game.IsTraining ? "TRAINING" : m_Game is X01Mode x ? x.StartScore.ToString() : m_Game is CricketMode ? "CRICKET"
+                : m_Game is ShanghaiMode ? "SHANGHAI" : m_Game is Bobs27Mode ? "BOBS 27" : "CLOCK");
             right.Add("LEGS  AVG");
             foreach (var p in m_Game.Players)
             {

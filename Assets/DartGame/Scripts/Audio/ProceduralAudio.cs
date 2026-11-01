@@ -215,6 +215,29 @@ namespace DartGame
             return s;
         }
 
+        /// <summary>Short rising fanfare (C5 E5 G5 C6) for a 180, like on the DARTFORGE website.</summary>
+        public static float[] Fanfare(int seed)
+        {
+            float[] notes = { 523.25f, 659.25f, 783.99f, 1046.5f };
+            var s = Buffer(1.05f);
+            for (int n = 0; n < notes.Length; n++)
+            {
+                int start = Mathf.FloorToInt(n * 0.09f * SampleRate);
+                float phase = 0f;
+                for (int i = start; i < s.Length; i++)
+                {
+                    float t = (i - start) / (float)SampleRate;
+                    if (t > 0.62f) break;
+                    phase += notes[n] / SampleRate;
+                    float tri = 4f * Mathf.Abs(phase - Mathf.Floor(phase + 0.5f)) - 1f; // triangle wave
+                    float env = Mathf.Clamp01(t / 0.02f) * Mathf.Exp(-t / 0.16f);
+                    s[i] += tri * env * 0.25f;
+                }
+            }
+            Normalize(s, 0.5f);
+            return s;
+        }
+
         /// <summary>Applause of a small crowd: many clappers with random rate and timbre.</summary>
         public static float[] Applause(int seed, float seconds = 3.2f, int clappers = 36)
         {

@@ -17,7 +17,9 @@ namespace DartGame
         X701,
         Cricket,
         AroundTheClock,
-        Training
+        Training,
+        Shanghai,
+        Bobs27
     }
 
     [Serializable]
@@ -36,6 +38,8 @@ namespace DartGame
         public InMode inMode = InMode.StraightIn;
         public OutMode outMode = OutMode.DoubleOut;
         public int legsToWin = 1;
+        /// <summary>Shanghai: 7 (numbers 1-7) or 20 rounds (1-20).</summary>
+        public int rounds = 7;
         public List<PlayerSetup> players = new List<PlayerSetup>();
     }
 
@@ -74,6 +78,12 @@ namespace DartGame
         public readonly int[] CricketMarks = new int[7];
         public int CricketPoints;
         public int ClockIndex;
+        /// <summary>Score in Shanghai and Bob's 27.</summary>
+        public int GamePoints;
+        /// <summary>Bob's 27: score dropped to zero or below.</summary>
+        public bool IsOut;
+        /// <summary>Visits completed in the current leg (Bob's 27: rounds survived).</summary>
+        public int GameRounds;
         public readonly PlayerStats Stats = new PlayerStats();
 
         public string Name => Setup.name;
@@ -150,7 +160,14 @@ namespace DartGame
                 report.Outcome = DartOutcome.VisitComplete;
 
             if (report.Outcome != DartOutcome.Continue)
+            {
                 OnVisitEnded(p, report.Outcome);
+                if (!string.IsNullOrEmpty(VisitEndMessage))
+                {
+                    report.Message = VisitEndMessage;
+                    VisitEndMessage = null;
+                }
+            }
 
             if (report.Outcome == DartOutcome.MatchWon)
             {
@@ -165,11 +182,54 @@ namespace DartGame
         {
             Visit.Clear();
             VisitScore = 0;
-            int previous = CurrentIndex;
-            CurrentIndex = (CurrentIndex + 1) % Players.Count;
-            if (CurrentIndex == LegStarter && previous != CurrentIndex) Round++;
-            else if (Players.Count == 1) Round++;
+            // Players that are out (Bob's 27) are skipped; passing the leg starter's seat starts a new round.
+            for (int i = 0; i < Players.Count; i++)
+            {
+                int previous = CurrentIndex;
+                CurrentIndex = (CurrentIndex + 1) % Players.Count;
+                if (CurrentIndex == LegStarter && previous != CurrentIndex) Round++;
+                else if (Players.Count == 1) Round++;
+                if (CanThrow(CurrentPlayer)) break;
+            }
             OnTurnStarted(CurrentPlayer);
+        }
+
+        /// <summary>Message produced at the end of a visit (e.g. points lost in Bob's 27).</summary>
+        protected string VisitEndMessage;
+
+        /// <summary>Legs needed to win the match.</summary>
+        public virtual int LegsToWin => Mathf.Max(1, Settings.legsToWin);
+
+        /// <summary>False for players that may not throw any more (out in Bob's 27).</summary>
+        protected virtual bool CanThrow(PlayerState p) => true;
+
+        /// <summary>Set when a round limit ended the leg; the match controller then awards the leg.</summary>
+        public PlayerState RoundLimitWinner { get; protected set; }
+
+        /// <summary>Text shown when the round limit decides the leg.</summary>
+        public virtual string RoundLimitMessage(PlayerState winner) => $"Rundenlimit – Leg an {winner.Name}";
+
+        public DartOutcome AwardRoundLimitLeg()
+        {
+            var w = RoundLimitWinner;
+            RoundLimitWinner = null;
+            if (w == null) return DartOutcome.Continue;
+            var outcome = WinLeg(w);
+            if (outcome == DartOutcome.MatchWon)
+            {
+                IsFinished = true;
+                Winner = w;
+            }
+            return outcome;
+        }
+
+        /// <summary>Player with the most game points (ties: more hits, then seat order).</summary>
+        protected PlayerState MostGamePoints()
+        {
+            PlayerState best = Players[0];
+            foreach (var o in Players)
+                if (o.GamePoints > best.GamePoints || (o.GamePoints == best.GamePoints && o.Stats.Hits > best.Stats.Hits)) best = o;
+            return best;
         }
 
         public void StartNextLeg()
@@ -207,6 +267,8 @@ namespace DartGame
                 case GameType.Cricket: return new CricketMode(s);
                 case GameType.AroundTheClock: return new AroundTheClockMode(s);
                 case GameType.Training: return new TrainingMode(s);
+                case GameType.Shanghai: return new ShanghaiMode(s);
+                case GameType.Bobs27: return new Bobs27Mode(s);
                 default: return new X01Mode(s, 501);
             }
         }
@@ -218,8 +280,10 @@ namespace DartGame
                 case GameType.X301: return "301";
                 case GameType.X701: return "701";
                 case GameType.Cricket: return "Cricket";
-                case GameType.AroundTheClock: return "Rund um die Uhr";
+                case GameType.AroundTheClock: return "Around the Clock";
                 case GameType.Training: return "Freies Training";
+                case GameType.Shanghai: return "Shanghai";
+                case GameType.Bobs27: return "Bob's 27";
                 default: return "501";
             }
         }
@@ -227,7 +291,7 @@ namespace DartGame
         protected DartOutcome WinLeg(PlayerState p)
         {
             p.LegsWon++;
-            return p.LegsWon >= Mathf.Max(1, Settings.legsToWin) ? DartOutcome.MatchWon : DartOutcome.LegWon;
+            return p.LegsWon >= LegsToWin ? DartOutcome.MatchWon : DartOutcome.LegWon;
         }
     }
 
@@ -339,7 +403,7 @@ namespace DartGame
 
         public override string SubLine(PlayerState p)
         {
-            string legs = Settings.legsToWin > 1 ? $"Legs {p.LegsWon}  ·  " : string.Empty;
+            string legs = LegsToWin > 1 ? $"Legs {p.LegsWon}  ·  " : string.Empty;
             return $"{legs}Ø {p.Stats.Average3:0.0}";
         }
 
@@ -348,7 +412,7 @@ namespace DartGame
             var p = CurrentPlayer;
             if (!p.HasStarted) return "Double zum Starten";
             var route = Checkout.Suggest(p.Remaining, DartsLeftInVisit, Settings.outMode);
-            if (route != null) return "Checkout: " + Checkout.Format(route);
+            if (route != null) return "Checkout  " + Checkout.Format(route).Replace("  ", " · ");
             if (p.Remaining <= 170 && Settings.outMode == OutMode.DoubleOut && Checkout.Suggest(p.Remaining, 3, Settings.outMode) == null)
                 return "Kein Checkout möglich";
             return string.Empty;
@@ -490,23 +554,6 @@ namespace DartGame
             RoundLimitWinner = best;
         }
 
-        /// <summary>Set when the round limit ended the leg; the match controller awards the leg.</summary>
-        public PlayerState RoundLimitWinner { get; private set; }
-
-        public DartOutcome AwardRoundLimitLeg()
-        {
-            var w = RoundLimitWinner;
-            RoundLimitWinner = null;
-            if (w == null) return DartOutcome.Continue;
-            var outcome = WinLeg(w);
-            if (outcome == DartOutcome.MatchWon)
-            {
-                IsFinished = true;
-                Winner = w;
-            }
-            return outcome;
-        }
-
         static int TotalMarks(PlayerState p)
         {
             int m = 0;
@@ -547,7 +594,7 @@ namespace DartGame
     {
         public AroundTheClockMode(MatchSettings s) : base(s) { }
 
-        public override string Title => "Rund um die Uhr";
+        public override string Title => "Around the Clock";
 
         public static int TargetNumber(int index) => index >= 20 ? 25 : index + 1;
 
@@ -633,5 +680,208 @@ namespace DartGame
         public override string SubLine(PlayerState p) => $"Pfeile {p.Stats.Darts}  ·  Höchste {p.Stats.HighestVisit}";
         public override string Hint() => "Training – wirf, so viel du willst";
         public override HitResult CpuTarget(PlayerState p) => HitResult.Treble(20);
+    }
+
+    /// <summary>
+    /// Shanghai: round n is played on number n (1-7 or 1-20). Every hit on the number counts its value
+    /// (single x1, double x2, treble x3). Single, double and treble of the number in one visit ("Shanghai")
+    /// wins the leg at once; otherwise the most points after the last round win.
+    /// </summary>
+    public class ShanghaiMode : GameMode
+    {
+        public ShanghaiMode(MatchSettings s) : base(s) { }
+
+        public int RoundCount => Settings.rounds >= 20 ? 20 : 7;
+        public override string Title => $"Shanghai · {RoundCount} Runden";
+
+        /// <summary>The number of the current round.</summary>
+        public int TargetNumber => Mathf.Clamp(Round, 1, RoundCount);
+
+        protected override void ResetLeg()
+        {
+            foreach (var p in Players)
+            {
+                p.GamePoints = 0;
+                p.LegDarts = 0;
+            }
+        }
+
+        protected override DartReport Evaluate(PlayerState p, HitResult hit)
+        {
+            int target = TargetNumber;
+            if (hit.Multiplier == 0 || hit.Number != target)
+                return new DartReport { Outcome = DartOutcome.Continue, Counted = 0 };
+
+            int counted = hit.Score;
+            p.GamePoints += counted;
+            p.Stats.Points += counted;
+            p.Stats.Hits++;
+            if (IsShanghai(Visit, target))
+                return new DartReport { Outcome = WinLeg(p), Counted = counted, Message = "SHANGHAI!" };
+            return new DartReport { Outcome = DartOutcome.Continue, Counted = counted };
+        }
+
+        /// <summary>True if the visit contains a single, a double and a treble of the number.</summary>
+        public static bool IsShanghai(IList<HitResult> visit, int number)
+        {
+            bool single = false, dbl = false, treble = false;
+            foreach (var h in visit)
+            {
+                if (h.Number != number) continue;
+                if (h.Multiplier == 1) single = true;
+                else if (h.Multiplier == 2) dbl = true;
+                else if (h.Multiplier == 3) treble = true;
+            }
+            return single && dbl && treble;
+        }
+
+        protected override void OnVisitEnded(PlayerState p, DartOutcome outcome)
+        {
+            p.Stats.Visits++;
+            p.GameRounds++;
+            if (VisitScore > p.Stats.HighestVisit) p.Stats.HighestVisit = VisitScore;
+        }
+
+        protected override void OnTurnStarted(PlayerState p)
+        {
+            if (Round <= RoundCount || IsFinished || RoundLimitWinner != null) return;
+            RoundLimitWinner = MostGamePoints();
+        }
+
+        public override string RoundLimitMessage(PlayerState winner) =>
+            Players.Count == 1 ? $"Geschafft – {winner.GamePoints} Punkte" : $"{winner.Name} gewinnt mit {winner.GamePoints} Punkten";
+
+        public override string MainScore(PlayerState p) => p.GamePoints.ToString();
+
+        public override string SubLine(PlayerState p)
+        {
+            string legs = LegsToWin > 1 ? $"Legs {p.LegsWon}  ·  " : string.Empty;
+            return $"{legs}Trefferquote {p.Stats.HitRate * 100f:0}%";
+        }
+
+        public override string Hint() => $"Runde {TargetNumber}/{RoundCount}  ·  Ziel: {TargetNumber}  ·  Single + Double + Triple = Shanghai";
+
+        public override HitResult CpuTarget(PlayerState p)
+        {
+            int n = TargetNumber;
+            bool single = false, dbl = false, treble = false;
+            foreach (var h in Visit)
+            {
+                if (h.Number != n) continue;
+                if (h.Multiplier == 1) single = true;
+                else if (h.Multiplier == 2) dbl = true;
+                else if (h.Multiplier == 3) treble = true;
+            }
+            // The last dart can still complete a Shanghai: go for the missing bed.
+            if (DartsLeftInVisit == 1)
+            {
+                if (single && treble && !dbl) return HitResult.Double(n);
+                if (dbl && treble && !single) return HitResult.Single(n);
+                if (single && dbl && !treble) return HitResult.Treble(n);
+            }
+            if (DartsLeftInVisit == 2 && treble && !dbl && !single) return HitResult.Double(n);
+            return HitResult.Treble(n);
+        }
+    }
+
+    /// <summary>
+    /// Bob's 27 (doubles training by Bob Anderson): start with 27 points, then one round on each double from
+    /// D1 to D20 and finally the bull. Every hit on the double adds its value, a round without a hit costs the
+    /// value of the double. At zero or below you are out.
+    /// </summary>
+    public class Bobs27Mode : GameMode
+    {
+        public const int StartPoints = 27;
+        public const int Rounds = 21;
+
+        public Bobs27Mode(MatchSettings s) : base(s) { }
+
+        public override string Title => "Bob's 27";
+        public override int LegsToWin => 1;
+
+        /// <summary>Number of the double played in a round (round 21 is the bull).</summary>
+        public static int TargetNumber(int round) => round >= Rounds ? 25 : Mathf.Clamp(round, 1, 20);
+
+        /// <summary>Points of one hit (and of a missed round) in the given round.</summary>
+        public static int TargetValue(int round) => TargetNumber(round) == 25 ? 50 : TargetNumber(round) * 2;
+
+        int CurrentRound => Mathf.Clamp(Round, 1, Rounds);
+
+        static string DoubleName(int round) => TargetNumber(round) == 25 ? "Bull" : "D" + TargetNumber(round);
+
+        protected override void ResetLeg()
+        {
+            foreach (var p in Players)
+            {
+                p.GamePoints = StartPoints;
+                p.IsOut = false;
+                p.GameRounds = 0;
+                p.LegDarts = 0;
+            }
+        }
+
+        protected override bool CanThrow(PlayerState p) => !p.IsOut;
+
+        protected override DartReport Evaluate(PlayerState p, HitResult hit)
+        {
+            int round = CurrentRound;
+            if (hit.Multiplier == 2 && hit.Number == TargetNumber(round))
+            {
+                int value = TargetValue(round);
+                p.GamePoints += value;
+                p.Stats.Hits++;
+                p.Stats.Points += value;
+                return new DartReport { Outcome = DartOutcome.Continue, Counted = value };
+            }
+            return new DartReport { Outcome = DartOutcome.Continue, Counted = 0 };
+        }
+
+        protected override void OnVisitEnded(PlayerState p, DartOutcome outcome)
+        {
+            p.Stats.Visits++;
+            int round = CurrentRound;
+            if (VisitScore == 0)
+            {
+                int value = TargetValue(round);
+                p.GamePoints -= value;
+                VisitScore = -value;
+                if (p.GamePoints <= 0)
+                {
+                    p.IsOut = true;
+                    VisitEndMessage = $"Raus! Kein {DoubleName(round)} getroffen";
+                }
+                else
+                {
+                    VisitEndMessage = $"−{value} – kein {DoubleName(round)}";
+                }
+            }
+            if (!p.IsOut) p.GameRounds = round;
+        }
+
+        protected override void OnTurnStarted(PlayerState p)
+        {
+            if (IsFinished || RoundLimitWinner != null) return;
+            bool allOut = Players.TrueForAll(o => o.IsOut);
+            if (Round > Rounds || allOut) RoundLimitWinner = MostGamePoints();
+        }
+
+        public override string RoundLimitMessage(PlayerState winner)
+        {
+            if (Players.Count == 1)
+                return winner.IsOut ? $"Raus in Runde {winner.GameRounds + 1} – versuch's nochmal!" : $"Alle Doppel geschafft – {winner.GamePoints} Punkte";
+            return $"{winner.Name} gewinnt mit {winner.GamePoints} Punkten";
+        }
+
+        public override string MainScore(PlayerState p) => p.IsOut ? "Raus" : p.GamePoints.ToString();
+
+        public override string SubLine(PlayerState p) => $"Doppel {p.Stats.Hits}/{p.Stats.Darts}  ·  Runde {Mathf.Min(p.GameRounds + (p.IsOut ? 0 : 1), Rounds)}/{Rounds}";
+
+        public override string Hint()
+        {
+            int round = CurrentRound;
+            return $"Runde {round}/{Rounds}  ·  Ziel: {DoubleName(round)}  ·  Treffer +{TargetValue(round)}, kein Treffer −{TargetValue(round)}";
+        }
+
+        public override HitResult CpuTarget(PlayerState p) => HitResult.Double(TargetNumber(CurrentRound));
     }
 }

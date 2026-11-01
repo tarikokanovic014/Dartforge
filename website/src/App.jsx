@@ -27,11 +27,12 @@ import './App.css';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP, MorphSVGPlugin, DrawSVGPlugin, MotionPathPlugin, ScrambleTextPlugin);
 
+// Stand des Spiels: done = fertig, sonst als "jetzt" markiert.
 const ROADMAP = [
-  ['Phase 1', 'Board & Wurfphysik', 'Das Fundament: Scheibe, Flugbahn, Treffererkennung, Bounce-outs.'],
-  ['Phase 2', 'Pfeil-Editor', 'Eigene Pfeile bauen, mit echtem Einfluss auf den Flug.'],
-  ['Phase 3', 'Spielmodi & Stats', '501, Cricket & Co. plus Statistiken über jede Session.'],
-  ['Phase 4', 'Gegen Freunde', 'Lokal und online gegeneinander spielen.']
+  ['Phase 1', 'Board & Wurfphysik', 'Das Fundament: Scheibe, Flugbahn, Treffererkennung, Bounce-outs.', true],
+  ['Phase 2', 'Pfeil-Editor', 'Eigene Pfeile bauen, mit echtem Einfluss auf den Flug.', true],
+  ['Phase 3', 'Spielmodi & Stats', '501, Cricket, Around the Clock, Shanghai, Bob\'s 27 und Training, mit Statistiken.', true],
+  ['Phase 4', 'Gegen Freunde', 'Lokal bis zu vier Spieler und CPU-Gegner: fertig. Online-Duelle kommen als Nächstes.', false]
 ];
 
 const isMobile = () => window.matchMedia('(max-width: 799px), (pointer: coarse)').matches;
@@ -328,7 +329,7 @@ export default function App() {
                 <span>{soundOn ? 'Sound an' : 'Sound aus'}</span>
               </button>
               <span className="pill">
-                <i /> In Entwicklung
+                <i /> Spielbereit · v1.0
               </span>
             </div>
           </nav>
@@ -467,7 +468,7 @@ export default function App() {
               <div className="section-head fade-up">
                 <span className="kicker">02 · Features</span>
                 <h2>So echt wie am Oche.</h2>
-                <p className="muted">Was DARTFORGE können soll, wenn es fertig ist.</p>
+                <p className="muted">Das alles steckt schon im Spiel.</p>
               </div>
               <Bento />
             </section>
@@ -506,18 +507,20 @@ export default function App() {
               <div className="section-head fade-up">
                 <span className="kicker">06 · Roadmap</span>
                 <h2>Gebaut mit Unity.</h2>
-                <p className="muted">DARTFORGE ist in Entwicklung. So geht's Schritt für Schritt weiter.</p>
+                <p className="muted">
+                  Board, Physik, Pfeil-Editor und alle Spielmodi sind fertig. Als Nächstes: online gegen Freunde.
+                </p>
               </div>
               <div className="road">
                 <div className="road-line">
                   <div className="road-line-fill" />
                 </div>
-                {ROADMAP.map(([p, t, d], i) => (
+                {ROADMAP.map(([p, t, d, done]) => (
                   <div className="road-item" key={p}>
-                    <span className={`road-dot ${i === 0 ? 'now' : ''}`} />
+                    <span className={`road-dot ${done ? 'done' : 'now'}`} />
                     <small>
                       {p}
-                      {i === 0 && <em> · jetzt</em>}
+                      <em>{done ? ' · fertig' : ' · jetzt'}</em>
                     </small>
                     <h3>{t}</h3>
                     <p>{d}</p>
@@ -554,7 +557,9 @@ export default function App() {
                   </span>
                 ))}
               </h2>
-              <p className="muted reveal-f">DARTFORGE ist noch in Arbeit. Bald geht&apos;s ans Oche.</p>
+              <p className="muted reveal-f">
+                DARTFORGE ist spielbereit. Doppelklick auf das Symbol auf dem Desktop, und ab ans Oche.
+              </p>
               <div className="reveal-f final-ctas">
                 <button className="btn-primary" onClick={() => go(0)}>
                   Nochmal werfen <span>↑</span>

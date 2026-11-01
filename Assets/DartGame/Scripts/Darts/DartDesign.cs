@@ -146,10 +146,10 @@ namespace DartGame
             new Color(0.25f, 0.25f, 0.27f), new Color(0.04f, 0.04f, 0.05f), new Color(0.45f, 0.28f, 0.12f), new Color(0.85f, 0.7f, 0.45f)
         };
 
-        /// <summary>The presets every player starts with.</summary>
+        /// <summary>The presets every player starts with: the five DARTFORGE darts from the website first.</summary>
         public static List<DartDesign> CreatePresets()
         {
-            var list = new List<DartDesign>();
+            var list = CreateWebsitePresets();
 
             list.Add(new DartDesign
             {
@@ -208,6 +208,73 @@ namespace DartGame
                 tipStyle = TipStyle.Grooved
             });
 
+            foreach (var d in list) d.Validate();
+            return list;
+        }
+
+        static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
+
+        /// <summary>
+        /// The presets of the DARTFORGE website (Pfeil-Editor). Barrel diameters were solved so that the
+        /// computed box weight (barrel + point) matches the weight shown on the website.
+        /// </summary>
+        public static List<DartDesign> CreateWebsitePresets()
+        {
+            Color nylonBlack = Hex(0x141416);
+            var list = new List<DartDesign>
+            {
+                new DartDesign
+                {
+                    name = "Torpedo Pro", // 22 g
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 46f, barrelDiameter = 7.36f,
+                    barrelShape = BarrelShape.Torpedo, gripStyle = GripStyle.Shark, gripDepth = 1f, finish = BarrelFinish.Natural,
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Nylon, shaftColor = nylonBlack,
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.Target, flightText = "DF",
+                    flightColorA = Hex(0xe3262f), flightColorB = Hex(0x0b0b0b), flightColorC = Hex(0xe3262f),
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Stealth", // 24 g
+                    barrelMaterial = BarrelMaterial.Tungsten95, barrelLength = 50f, barrelDiameter = 6.62f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.Rings, gripDepth = 1f, finish = BarrelFinish.BlackPvd,
+                    colorGrooves = true, grooveColor = Hex(0xff2e88),
+                    shaftLength = 35f, shaftMaterial = ShaftMaterial.Nylon, shaftColor = nylonBlack,
+                    flightShape = FlightShape.Slim, flightPattern = FlightPattern.Solid,
+                    flightColorA = Hex(0xff2e88), flightColorB = Hex(0x0b0b0b), flightColorC = Hex(0xf4f1ea),
+                    tipStyle = TipStyle.Smooth, tipBlack = true
+                },
+                new DartDesign
+                {
+                    name = "Goldfinger", // 23 g
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 46f, barrelDiameter = 7.39f,
+                    barrelShape = BarrelShape.Bomb, gripStyle = GripStyle.Rings, gripDepth = 1f, finish = BarrelFinish.Gold,
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Nylon, shaftColor = nylonBlack,
+                    flightShape = FlightShape.Kite, flightPattern = FlightPattern.Flames,
+                    flightColorA = Hex(0x111111), flightColorB = Hex(0xff3b1f), flightColorC = Hex(0xffb020),
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Old School", // 20 g
+                    barrelMaterial = BarrelMaterial.Brass, barrelLength = 54f, barrelDiameter = 8.66f,
+                    barrelShape = BarrelShape.Bomb, gripStyle = GripStyle.Smooth, gripDepth = 1f, finish = BarrelFinish.Natural,
+                    shaftLength = 48f, shaftMaterial = ShaftMaterial.Nylon, shaftColor = nylonBlack,
+                    flightShape = FlightShape.Pear, flightPattern = FlightPattern.Stripes,
+                    flightColorA = Hex(0x16a35a), flightColorB = Hex(0x0b0b0b), flightColorC = Hex(0xefe3c4),
+                    tipStyle = TipStyle.Smooth
+                },
+                new DartDesign
+                {
+                    name = "Ice", // 21 g
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 46f, barrelDiameter = 6.66f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.Rings, gripDepth = 1f, finish = BarrelFinish.Blue,
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Aluminium, shaftColor = Hex(0xc9d6e3),
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.Gradient,
+                    flightColorA = Hex(0xdff4fb), flightColorB = Hex(0x9fe3f2), flightColorC = Hex(0xffffff),
+                    tipStyle = TipStyle.Grooved
+                }
+            };
             foreach (var d in list) d.Validate();
             return list;
         }

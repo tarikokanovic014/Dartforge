@@ -141,11 +141,12 @@ namespace DartGame
                 }
                 default:
                 {
-                    // Slow cinematic drift for the menus.
+                    // Slow cinematic drift for the menus. Like the hero of the DARTFORGE website the board sits
+                    // big on the right, the title has the left half of the screen.
                     float s = t * 0.05f;
-                    pos = new Vector3(1.05f + Mathf.Sin(s) * 0.35f, 1.5f + Mathf.Sin(s * 1.7f) * 0.08f, -2.6f + Mathf.Cos(s * 0.8f) * 0.25f);
-                    rot = Quaternion.LookRotation(board + new Vector3(-0.15f, -0.05f, 0f) - pos, Vector3.up);
-                    fov = 38f;
+                    pos = new Vector3(0.5f + Mathf.Sin(s) * 0.12f, 1.78f + Mathf.Sin(s * 1.7f) * 0.04f, -1.45f + Mathf.Cos(s * 0.8f) * 0.08f);
+                    rot = Quaternion.LookRotation(board + new Vector3(-0.33f, -0.02f, 0f) - pos, Vector3.up);
+                    fov = 34f;
                     break;
                 }
             }

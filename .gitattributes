@@ -169,3 +169,6 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# DARTFORGE fonts are stored as normal files (not LFS) so they are included in GitHub ZIP downloads.
+Assets/DartGame/Resources/DartGame/Fonts/*.ttf -filter -diff -merge binary

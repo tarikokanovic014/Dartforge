@@ -323,7 +323,7 @@ namespace DartGame
             m_StatsPanel.style.bottom = 24f;
             m_StatsPanel.pickingMode = PickingMode.Ignore;
             layer.Add(m_StatsPanel);
-            m_Weight = UIKit.Text("", 30f, true, UIKit.Gold);
+            m_Weight = UIKit.Display("", 40f, UIKit.Cream);
             m_StatsPanel.Add(m_Weight);
             m_Details = UIKit.Text("", 15f, false, UIKit.Cream);
             m_StatsPanel.Add(m_Details);
@@ -354,8 +354,12 @@ namespace DartGame
         {
             if (m_ListPanel == null) return;
             m_ListPanel.Clear();
-            m_ListPanel.Add(UIKit.Text("Dart-Werkstatt", 26f, true));
-            m_ListPanel.Add(UIKit.Text("Meine Darts", 14f, true, UIKit.Muted));
+            m_ListPanel.Add(UIKit.Kicker("04 · Pfeil-Editor"));
+            m_ListPanel.Add(UIKit.Display("DEIN PFEIL.", 34f, UIKit.Cream));
+            m_ListPanel.Add(UIKit.Display("DEINE REGELN.", 34f, UIKit.Cream));
+            var mine = UIKit.Mono("MEINE PFEILE", 12f, UIKit.Muted, 1.6f);
+            mine.style.marginTop = 10f;
+            m_ListPanel.Add(mine);
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.style.flexGrow = 1f;
             scroll.style.marginTop = 8f;
