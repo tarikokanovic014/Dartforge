@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using UnityEditor;
 using UnityEditor.Build;
@@ -23,20 +25,35 @@ namespace DartGame.Editor
         public const string ProductName = "DARTFORGE";
         public const string CompanyName = "Tarik";
         const string AskedKey = "DartForge.DesktopBuildOffered.v1";
+        const string DeclinedUpdateKey = "DartForge.DeclinedUpdateHash";
         const string IconPath = "Assets/DartGame/Editor/Generated/DartForgeIcon.png";
+        const string BuildInfoFile = "build-info.txt";
+        public const string RepositoryUrl = "https://github.com/tarikokanovic014/My-project-1";
 
         static double s_OfferAt;
 
         static DesktopBuild()
         {
             if (Application.isBatchMode) return;
-            if (EditorPrefs.GetBool(AskedKey, false)) return;
             s_OfferAt = EditorApplication.timeSinceStartup + 4.0;
             EditorApplication.update += OfferOnce;
         }
 
         public static string ProjectRoot => Directory.GetParent(Application.dataPath).FullName;
-        public static string BuildFolder => Path.Combine(ProjectRoot, "Builds", ProductName);
+
+        /// <summary>
+        /// The game is built into a fixed folder outside the project (Windows: %LOCALAPPDATA%\DARTFORGE\Spiel).
+        /// So the desktop shortcut keeps working even if the project folder is replaced by a new download.
+        /// </summary>
+        public static string BuildFolder
+        {
+            get
+            {
+                string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                if (string.IsNullOrEmpty(root)) return Path.Combine(ProjectRoot, "Builds", ProductName);
+                return Path.Combine(root, ProductName, "Spiel");
+            }
+        }
 
         static BuildTarget Target
         {
@@ -67,15 +84,37 @@ namespace DartGame.Editor
 
         static bool PlayerExists => Target == BuildTarget.StandaloneOSX ? Directory.Exists(PlayerPath) : File.Exists(PlayerPath);
 
-        /// <summary>Asks once (first time the project is opened) whether the desktop game should be built.</summary>
+        /// <summary>
+        /// A few seconds after the project opened: offers the first build once, and offers an update of the desktop
+        /// game whenever the game files differ from the last build (e.g. after downloading a new version).
+        /// </summary>
         static void OfferOnce()
         {
             if (EditorApplication.timeSinceStartup < s_OfferAt) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
             EditorApplication.update -= OfferOnce;
-            EditorPrefs.SetBool(AskedKey, true);
-            if (PlayerExists) return;
 
+            if (PlayerExists)
+            {
+                string current = ContentHash();
+                string built = ReadBuildInfo("hash");
+                if (string.IsNullOrEmpty(current) || current == built || EditorPrefs.GetString(DeclinedUpdateKey, "") == current) return;
+                string builtVersion = ReadBuildInfo("version");
+                bool update = EditorUtility.DisplayDialog(
+                    ProductName,
+                    "Das Spiel hat sich geändert" + (string.IsNullOrEmpty(builtVersion) ? "" : $" (Desktop-Spiel: Version {builtVersion}, Projekt: Version {GameVersion.Current})") + ".\n\n" +
+                    "Soll das Desktop-Spiel jetzt auf den neuen Stand gebracht werden? Das Symbol auf dem Desktop bleibt gleich, " +
+                    "danach startet einfach die neue Version.",
+                    "Jetzt aktualisieren", "Später");
+                if (update) EditorApplication.delayCall += BuildDesktopGame;
+                else EditorPrefs.SetString(DeclinedUpdateKey, current);
+                return;
+            }
+
+            // Offered once per game version (a new download of the project asks again).
+            string askedKey = AskedKey + "." + GameVersion.Current;
+            if (EditorPrefs.GetBool(askedKey, false)) return;
+            EditorPrefs.SetBool(askedKey, true);
             bool build = EditorUtility.DisplayDialog(
                 ProductName,
                 "Soll DARTFORGE jetzt als richtiges Desktop-Spiel gebaut werden?\n\n" +
@@ -140,6 +179,8 @@ namespace DartGame.Editor
                 return;
             }
 
+            WriteBuildInfo();
+            EditorPrefs.DeleteKey(DeclinedUpdateKey);
             string shortcut = CreateDesktopShortcut();
             var summary = report.summary;
             Debug.Log($"DARTFORGE: Build fertig in {summary.totalTime.TotalMinutes:0.0} min ({summary.totalSize / (1024f * 1024f):0} MB) → {PlayerPath}" +
@@ -180,12 +221,105 @@ namespace DartGame.Editor
             }
         }
 
+        [MenuItem("DARTFORGE/Neue Version holen (Anleitung)", priority = 3)]
+        public static void HowToUpdate()
+        {
+            int choice = EditorUtility.DisplayDialogComplex(
+                ProductName + " aktualisieren",
+                "Am einfachsten mit GitHub Desktop (kostenlos):\n\n" +
+                "Einmalig:\n1. GitHub Desktop installieren und mit deinem GitHub-Konto anmelden.\n" +
+                "2. File → Clone repository → My-project-1 auswählen → Clone.\n" +
+                "3. Im Unity Hub: Add → Add project from disk → den geklonten Ordner wählen.\n\n" +
+                "Jedes Update:\n1. GitHub Desktop öffnen → „Fetch origin“ → „Pull origin“.\n" +
+                "2. Projekt in Unity öffnen → Unity fragt „Desktop-Spiel aktualisieren?“ → Ja.\n\n" +
+                "Das Desktop-Symbol bleibt immer dasselbe.\n\n" +
+                "Ohne GitHub Desktop: auf GitHub „Code → Download ZIP“, entpacken und den alten Ordner ersetzen.",
+                "GitHub Desktop öffnen", "Schließen", "Repository auf GitHub");
+            if (choice == 0) Application.OpenURL("https://desktop.github.com/");
+            else if (choice == 2) Application.OpenURL(RepositoryUrl);
+        }
+
         [MenuItem("DARTFORGE/Build-Ordner öffnen", priority = 2)]
         public static void RevealBuild()
         {
             if (PlayerExists) EditorUtility.RevealInFinder(PlayerPath);
             else if (Directory.Exists(BuildFolder)) EditorUtility.RevealInFinder(BuildFolder);
             else EditorUtility.DisplayDialog(ProductName, "Es gibt noch keinen Build. Klicke zuerst auf DARTFORGE → Desktop-Spiel bauen.", "OK");
+        }
+
+        // ----- Version check --------------------------------------------------------------------------------
+
+        /// <summary>
+        /// Fingerprint of the game: all scripts, the theme and the fonts of Assets/DartGame. Unity rewrites .meta
+        /// and .asset files on import, so those are left out to avoid false "update" prompts.
+        /// </summary>
+        public static string ContentHash()
+        {
+            try
+            {
+                string root = Path.Combine(Application.dataPath, "DartGame");
+                if (!Directory.Exists(root)) return null;
+                var files = new List<string>();
+                foreach (var f in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+                {
+                    string ext = Path.GetExtension(f).ToLowerInvariant();
+                    if (ext != ".cs" && ext != ".tss" && ext != ".ttf" && ext != ".asmdef") continue;
+                    if (f.Replace('\\', '/').Contains("/Editor/Generated/")) continue;
+                    files.Add(f);
+                }
+                files.Sort(StringComparer.Ordinal);
+                using (var md5 = MD5.Create())
+                {
+                    foreach (var f in files)
+                    {
+                        byte[] name = Encoding.UTF8.GetBytes(f.Substring(root.Length).Replace('\\', '/'));
+                        md5.TransformBlock(name, 0, name.Length, null, 0);
+                        // Line endings differ between a ZIP download and a git checkout: hash text without CR.
+                        byte[] data = File.ReadAllBytes(f);
+                        if (Path.GetExtension(f) != ".ttf") data = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(data).Replace("\r", ""));
+                        md5.TransformBlock(data, 0, data.Length, null, 0);
+                    }
+                    md5.TransformFinalBlock(new byte[0], 0, 0);
+                    return BitConverter.ToString(md5.Hash).Replace("-", "").ToLowerInvariant();
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("DARTFORGE: Versionsprüfung fehlgeschlagen: " + e.Message);
+                return null;
+            }
+        }
+
+        static void WriteBuildInfo()
+        {
+            try
+            {
+                File.WriteAllText(Path.Combine(BuildFolder, BuildInfoFile),
+                    "version=" + GameVersion.Current + "\n" +
+                    "hash=" + ContentHash() + "\n" +
+                    "built=" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\n" +
+                    "project=" + ProjectRoot + "\n");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("DARTFORGE: Build-Info konnte nicht geschrieben werden: " + e.Message);
+            }
+        }
+
+        static string ReadBuildInfo(string key)
+        {
+            try
+            {
+                string path = Path.Combine(BuildFolder, BuildInfoFile);
+                if (!File.Exists(path)) return null;
+                foreach (var line in File.ReadAllLines(path))
+                    if (line.StartsWith(key + "=")) return line.Substring(key.Length + 1).Trim();
+            }
+            catch (Exception)
+            {
+                // A missing or broken info file just means "unknown version".
+            }
+            return null;
         }
 
         // ----- Player settings ----------------------------------------------------------------------------

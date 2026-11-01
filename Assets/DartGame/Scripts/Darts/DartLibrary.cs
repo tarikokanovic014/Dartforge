@@ -16,8 +16,8 @@ namespace DartGame
             public List<DartDesign> designs = new List<DartDesign>();
         }
 
-        /// <summary>2: the DARTFORGE website presets were added.</summary>
-        const int CurrentVersion = 2;
+        /// <summary>2: the DARTFORGE website presets were added. 3: the pro darts were added.</summary>
+        const int CurrentVersion = 3;
 
         Data m_Data = new Data();
         readonly string m_Path;
@@ -127,10 +127,12 @@ namespace DartGame
                     {
                         foreach (var d in data.designs) d.Validate();
                         m_Data = data;
-                        if (m_Data.version < 2)
+                        if (m_Data.version < CurrentVersion)
                         {
-                            // Saved before the DARTFORGE presets existed: add them in front, keep everything else.
-                            var added = DartCatalog.CreateWebsitePresets();
+                            // Saved by an older version: add the new presets, keep everything the player built.
+                            var added = new List<DartDesign>();
+                            if (m_Data.version < 2) added.AddRange(DartCatalog.CreateWebsitePresets());
+                            if (m_Data.version < 3) added.AddRange(DartCatalog.CreateProPresets());
                             added.RemoveAll(p => m_Data.designs.Exists(d => d.name == p.name));
                             m_Data.designs.InsertRange(0, added);
                             m_Data.version = CurrentVersion;

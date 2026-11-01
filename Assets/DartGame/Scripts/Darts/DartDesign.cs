@@ -146,10 +146,11 @@ namespace DartGame
             new Color(0.25f, 0.25f, 0.27f), new Color(0.04f, 0.04f, 0.05f), new Color(0.45f, 0.28f, 0.12f), new Color(0.85f, 0.7f, 0.45f)
         };
 
-        /// <summary>The presets every player starts with: the five DARTFORGE darts from the website first.</summary>
+        /// <summary>The presets every player starts with: the DARTFORGE darts from the website, the pro darts, the classics.</summary>
         public static List<DartDesign> CreatePresets()
         {
             var list = CreateWebsitePresets();
+            list.AddRange(CreateProPresets());
 
             list.Add(new DartDesign
             {
@@ -208,6 +209,118 @@ namespace DartGame
                 tipStyle = TipStyle.Grooved
             });
 
+            foreach (var d in list) d.Validate();
+            return list;
+        }
+
+        /// <summary>
+        /// Darts in the style of famous professionals. The names are deliberately changed (they are not the real
+        /// players and not their official darts); weight, shape and colours follow the well known look.
+        /// Barrel diameters were solved so the box weight matches.
+        /// </summary>
+        public static List<DartDesign> CreateProPresets()
+        {
+            Color black = Hex(0x111111), white = Hex(0xf4f1ea), nylon = Hex(0x141416);
+            var list = new List<DartDesign>
+            {
+                new DartDesign
+                {
+                    name = "Luke Lidler", // 23 g, black and gold
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 50f, barrelDiameter = 6.66f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.Rings, gripDepth = 1f, finish = BarrelFinish.BlackPvd,
+                    colorGrooves = true, grooveColor = Hex(0xd9a93a),
+                    shaftLength = 35f, shaftMaterial = ShaftMaterial.Aluminium, shaftColor = black,
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.TwoTone,
+                    flightColorA = black, flightColorB = Hex(0xd9a93a), flightColorC = white,
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Mike van Gerben", // 23 g, green and black
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 48f, barrelDiameter = 6.98f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.Shark, gripDepth = 1f, finish = BarrelFinish.Green,
+                    colorGrooves = true, grooveColor = black,
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Aluminium, shaftColor = black,
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.Stripes,
+                    flightColorA = Hex(0x16a35a), flightColorB = black, flightColorC = white,
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Phil Tayler", // 26 g, classic silver rings
+                    barrelMaterial = BarrelMaterial.Tungsten95, barrelLength = 52f, barrelDiameter = 6.74f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.Rings, gripDepth = 1.1f, finish = BarrelFinish.Natural,
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Nylon, shaftColor = nylon,
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.Border, flightText = "26",
+                    flightColorA = black, flightColorB = Hex(0xc8ccd2), flightColorC = white,
+                    tipStyle = TipStyle.Smooth
+                },
+                new DartDesign
+                {
+                    name = "Gerwin Preis", // 23 g, ice blue
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 50f, barrelDiameter = 6.84f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.Shark, gripDepth = 1f, finish = BarrelFinish.Blue,
+                    colorGrooves = true, grooveColor = white,
+                    shaftLength = 35f, shaftMaterial = ShaftMaterial.Aluminium, shaftColor = Hex(0x9fd8ee),
+                    flightShape = FlightShape.Kite, flightPattern = FlightPattern.Gradient, flightText = "ICE",
+                    flightColorA = Hex(0xdff4fb), flightColorB = Hex(0x2d55d8), flightColorC = white,
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Peter Rite", // 22 g, colourful "snake" look
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 50f, barrelDiameter = 6.64f,
+                    barrelShape = BarrelShape.Torpedo, gripStyle = GripStyle.Micro, gripDepth = 1f, finish = BarrelFinish.Natural,
+                    colorGrooves = true, grooveColor = Hex(0x16a35a),
+                    shaftLength = 35f, shaftMaterial = ShaftMaterial.Aluminium, shaftColor = Hex(0xfacc15),
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.Flames,
+                    flightColorA = black, flightColorB = Hex(0x16a35a), flightColorC = Hex(0xfacc15),
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Luke Humfrey", // 24 g, titanium grey and blue
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 50f, barrelDiameter = 6.73f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.RingsAndKnurl, gripDepth = 1f, finish = BarrelFinish.Titanium,
+                    colorGrooves = true, grooveColor = Hex(0x22d3ee),
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Carbon, shaftColor = black,
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.Stripes,
+                    flightColorA = Hex(0x1e3a8a), flightColorB = white, flightColorC = Hex(0x22d3ee),
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Mike Smyth", // 23 g, red and black
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 48f, barrelDiameter = 6.81f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.Rings, gripDepth = 1f, finish = BarrelFinish.Red,
+                    colorGrooves = true, grooveColor = black,
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Nylon, shaftColor = nylon,
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.TwoTone,
+                    flightColorA = Hex(0xe3262f), flightColorB = black, flightColorC = white,
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Fallon Shamrock", // 20 g, pink
+                    barrelMaterial = BarrelMaterial.Tungsten90, barrelLength = 46f, barrelDiameter = 6.64f,
+                    barrelShape = BarrelShape.Torpedo, gripStyle = GripStyle.Micro, gripDepth = 1f, finish = BarrelFinish.Natural,
+                    colorGrooves = true, grooveColor = Hex(0xff2e88),
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Aluminium, shaftColor = Hex(0xff2e88),
+                    flightShape = FlightShape.Pear, flightPattern = FlightPattern.Star,
+                    flightColorA = Hex(0xff2e88), flightColorB = white, flightColorC = black,
+                    tipStyle = TipStyle.Grooved
+                },
+                new DartDesign
+                {
+                    name = "Ray van Barnfeld", // 23 g, orange
+                    barrelMaterial = BarrelMaterial.Tungsten95, barrelLength = 50f, barrelDiameter = 6.36f,
+                    barrelShape = BarrelShape.Straight, gripStyle = GripStyle.Knurled, gripDepth = 1f, finish = BarrelFinish.Natural,
+                    shaftLength = 41f, shaftMaterial = ShaftMaterial.Nylon, shaftColor = Hex(0xff7a00),
+                    flightShape = FlightShape.Standard, flightPattern = FlightPattern.Tricolor,
+                    flightColorA = Hex(0xff7a00), flightColorB = white, flightColorC = Hex(0x1e3a8a),
+                    tipStyle = TipStyle.Smooth
+                }
+            };
             foreach (var d in list) d.Validate();
             return list;
         }

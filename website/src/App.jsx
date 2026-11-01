@@ -329,7 +329,7 @@ export default function App() {
                 <span>{soundOn ? 'Sound an' : 'Sound aus'}</span>
               </button>
               <span className="pill">
-                <i /> Spielbereit · v1.0
+                <i /> Spielbereit · v1.1
               </span>
             </div>
           </nav>

@@ -88,6 +88,8 @@ namespace DartGame.Tests
             Assert.AreEqual("D16", Checkout.Format(Checkout.Suggest(32, 3, OutMode.DoubleOut)));
             Assert.AreEqual("T20  D20", Checkout.Format(Checkout.Suggest(100, 3, OutMode.DoubleOut)));
             Assert.AreEqual("T19  D12", Checkout.Format(Checkout.Suggest(81, 3, OutMode.DoubleOut)));
+            Assert.AreEqual("T20  T20  D10", Checkout.Format(Checkout.Suggest(140, 3, OutMode.DoubleOut)));
+            Assert.AreEqual("T20  T19  Bull", Checkout.Format(Checkout.Suggest(167, 3, OutMode.DoubleOut)));
         }
 
         [Test]
@@ -395,6 +397,31 @@ namespace DartGame.Tests
             Assert.AreEqual(expected.Count, presets.Count);
             foreach (var d in presets)
                 Assert.AreEqual(expected[d.name], DartPhysicalModel.Compute(d).NominalWeightGrams, 0.25f, d.name);
+        }
+
+        [Test]
+        public void ProPresetsHaveTheirWeightsAndChangedNames()
+        {
+            var expected = new Dictionary<string, float>
+            {
+                { "Luke Lidler", 23f }, { "Mike van Gerben", 23f }, { "Phil Tayler", 26f }, { "Gerwin Preis", 23f }, { "Peter Rite", 22f },
+                { "Luke Humfrey", 24f }, { "Mike Smyth", 23f }, { "Fallon Shamrock", 20f }, { "Ray van Barnfeld", 23f }
+            };
+            var presets = DartCatalog.CreateProPresets();
+            Assert.AreEqual(expected.Count, presets.Count);
+            foreach (var d in presets)
+            {
+                Assert.AreEqual(expected[d.name], DartPhysicalModel.Compute(d).NominalWeightGrams, 0.25f, d.name);
+                Assert.LessOrEqual(d.name.Length, 24, d.name);
+            }
+        }
+
+        [Test]
+        public void PresetNamesAreUnique()
+        {
+            var names = new HashSet<string>();
+            foreach (var d in DartCatalog.CreatePresets())
+                Assert.IsTrue(names.Add(d.name), "Duplicate preset " + d.name);
         }
 
         [Test]

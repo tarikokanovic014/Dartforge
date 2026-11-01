@@ -448,7 +448,9 @@ namespace DartGame
             for (int i = 0; i < lines.Count; i++)
             {
                 if (string.IsNullOrEmpty(lines[i])) continue;
-                float cap = lineH * 0.55f;
+                // Long lines are written smaller so they always fit on the board (nothing is cut off at the edge).
+                float width = Mathf.Max(0.01f, StrokeFont.Measure(lines[i], 0.12f));
+                float cap = Mathf.Min(lineH * 0.55f, w * 0.84f / width);
                 var strokes = TextureOps.TextStrokes(lines[i], new Vector2(w * 0.08f, h - lineH * (i + 1)), cap, 0.12f, 0f, false);
                 // Hand-written wobble.
                 var rng = new Rng(seed + i * 17);

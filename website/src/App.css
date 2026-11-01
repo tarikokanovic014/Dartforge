@@ -1204,6 +1204,27 @@ h3 {
 .presets button:hover {
   background: rgba(255, 59, 59, 0.2);
 }
+.presets.pros {
+  padding-top: 0.8rem;
+  align-items: center;
+}
+.presets.pros button {
+  background: rgba(22, 163, 90, 0.08);
+  border-color: rgba(22, 163, 90, 0.35);
+  color: #a7f3c9;
+}
+.presets.pros button:hover {
+  background: rgba(22, 163, 90, 0.2);
+}
+.presets-label {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
 .presets .dice {
   background: var(--fg);
   color: #0a0a0a;
