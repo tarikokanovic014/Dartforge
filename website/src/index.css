@@ -1,0 +1,40 @@
+@import 'lenis/dist/lenis.css';
+
+:root {
+  --bg: #070708;
+  --bg2: #0e0e11;
+  --line: #1f1f25;
+  --fg: #f4f1ea;
+  --muted: #8d8b93;
+  --red: #ff3b3b;
+  --red2: #e3262f;
+  --green: #16a35a;
+  --cream: #efe3c4;
+  --display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --body: 'Space Grotesk', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+::selection {
+  background: var(--red);
+  color: #000;
+}
