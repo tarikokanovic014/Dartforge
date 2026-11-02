@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Ein realistisches Steel-Tip-Dartspiel mit eigenem Pfeil-Editor – gebaut mit Unity 6.</b><br>
-  Version 1.2 · Unity 6000.6.2f1 (URP) · Windows
+  Version 1.3 · Unity 6000.6.2f1 (URP) · Windows
 </p>
 
 ---
@@ -17,6 +17,8 @@ erzeugt. Am Ende liegt das Spiel als **DARTFORGE** auf deinem Desktop: Doppelkli
 
 - 🎯 **Echte Wurfphysik** – 6-DoF-Flugsimulation, Luftwiderstand, Flights, Abpraller am Draht, „Robin Hood“
 - 🛠️ **Pfeil-Editor** – Barrel, Spitze, Schaft und Flight selbst bauen, mit echtem Gewicht und Schwerpunkt
+- 🏟️ **Vier Kulissen** – Dart-Bar, Turnier-Bühne, Hobbykeller, Wohnzimmer
+- 🎨 **Dein Board** – Board-Farben, Drahtspinne, Zahlenring, Surround und Licht frei wählbar
 - 🏆 **Sechs Spielmodi** – 501/301/701, Cricket, Around the Clock, Shanghai, Bob's 27, freies Training
 - 🤖 **Bis zu 4 Spieler** – Mensch oder CPU in sechs Stärken (Ø ~28 bis Ø ~100)
 - 🧮 **Checkout-Hilfe** – dieselbe Logik wie der Checkout-Rechner der Website
@@ -95,9 +97,29 @@ Die CPU wirft mit derselben Flugphysik und zielt taktisch (Checkout-Wege, Setup-
 Nach jeder Aufnahme werden die Darts gezogen und hinterlassen Einstichlöcher im Sisal. Jede Punktzahl springt direkt
 am Pfeil auf („T20 +60“), eine 180 gibt es mit Fanfare und Applaus.
 
+## Board & Kulisse
+
+Im Hauptmenü **Board & Kulisse** öffnen (oder in den Einstellungen). Links stellst du ein, rechts siehst du sofort
+das Ergebnis:
+
+| Was | Auswahl |
+| --- | --- |
+| **Kulisse** | **Dart-Bar** (Neon, Pendelleuchten, Flaschenregal, Kreidetafeln im Schrank) · **Turnier-Bühne** (schwarze Bühne, rote LED-Streifen, LED-Anzeigetafeln mit dem Spielstand) · **Hobbykeller** (Ziegelwand, Beton, Leuchtstoffröhren, zerschossene Spanplatte) · **Wohnzimmer** (Tapete, Holzvertäfelung, Teppich, Nussbaum-Schrank) |
+| **Licht** | Board-Strahler · LED-Ringlicht · Bühnenlicht (zwei Spots von links und rechts) |
+| **Board-Farben** | Klassisch (rot/grün) · Champion (rot/blau) · Retro · Midnight |
+| **Drahtspinne** | Rund · Blade (dünn) · Schwarz |
+| **Zahlenring** | Silberdraht · Golddraht · Weiß gedruckt (am besten lesbar) |
+| **Surround** | Schwarz · Rot · Blau · Grün · Grau, mit oder ohne DARTFORGE-Aufdruck |
+
+Alle drei Lichter leuchten das Board gleich hell aus (per Test abgesichert). Der LED-Ring sitzt außerhalb des
+Surrounds und strahlt gleichmäßig nach innen, der Zahlenring wird nicht mehr überstrahlt.
+
 ## Pfeil-Editor
 
-Im Hauptmenü **Pfeil-Editor** öffnen. Als Vorlagen dabei:
+Im Hauptmenü **Pfeil-Editor** öffnen. Rechts gibt es vier Reiter (**Barrel · Spitze · Schaft · Flight**), unten
+siehst du Gewicht, Länge, Schwerpunkt, die Verteilung der Masse und wie der Pfeil fliegt (Balance, Stabilität,
+Luftwiderstand). Links liegen deine Pfeile; über **Vorlage laden** holst du dir eine frische Kopie jeder Vorlage,
+**Würfeln** baut einen Zufallspfeil. Als Vorlagen dabei:
 
 - die fünf Pfeile der Website: **Torpedo Pro** (22 g), **Stealth** (24 g), **Goldfinger** (23 g),
   **Old School** (20 g), **Ice** (21 g)
@@ -119,8 +141,10 @@ Initialen). Das angezeigte **Gewicht** wird aus der echten Geometrie und Materia
   Kreiseleffekt. 1 % mehr Wurftempo bedeutet ~1 cm höher im Board – wie in echt.
 - **Aufprall:** Eindringtiefe nach Energie, Nachschwingen, Abpraller am Draht, Treffer auf steckende Darts,
   herunterfallende Darts klappern über den Boden.
-- **Licht & Sound:** Board-Strahler oder LED-Ringlicht, DARTFORGE-Neon, Bloom und Tiefenunschärfe; alle Geräusche
+- **Licht & Sound:** Board-Strahler, LED-Ring oder Bühnenlicht, Bloom und Tiefenunschärfe; alle Geräusche
   werden beim Start synthetisiert.
+- **Scoreboard wie im Fernsehen:** Spieler, Legs und Rest in einer Tafel, der Spieler am Oche rot markiert,
+  darunter die drei Pfeile der Aufnahme und der Checkout-Weg.
 
 ## Projektaufbau
 

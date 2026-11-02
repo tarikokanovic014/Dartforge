@@ -46,6 +46,82 @@ namespace DartGame.Tests
         }
 
         [Test]
+        public void BoardStyleMeshesAreWellFormed()
+        {
+            AssertMesh(DartboardMeshes.Spider(SpiderStyle.Blade), "blade spider");
+            AssertMesh(DartboardMeshes.Spider(SpiderStyle.Black), "black spider");
+            AssertMesh(DartboardMeshes.NumberPlate(), "number plate");
+            AssertMesh(DartboardMeshes.PrintedNumbers(), "printed numbers");
+            AssertMesh(DartboardMeshes.SurroundPrint(), "surround print");
+            // The printed numbers sit on the plate, in front of the board face (−Z) and inside the board edge.
+            foreach (var v in DartboardMeshes.PrintedNumbers().Vertices)
+            {
+                Assert.Less(v.z, DartboardMeshes.NumberPlateZ, "numbers in front of the plate");
+                float r = new Vector2(v.x, v.y).magnitude;
+                Assert.Greater(r, DartboardMeshes.NumberPlateInner - 0.002f);
+                Assert.Less(r, DartboardMeshes.NumberPlateOuter + 0.002f);
+            }
+        }
+
+        [Test]
+        public void VenueTexturesAreValid()
+        {
+            void Check(TextureData t, string name)
+            {
+                Assert.Greater(t.Width, 0, name);
+                Assert.AreEqual(t.Width * t.Height, t.Pixels.Length, name);
+                float min = 1f, max = 0f;
+                foreach (var p in t.Pixels)
+                {
+                    float l = (p.r + p.g + p.b) / (3f * 255f);
+                    min = Mathf.Min(min, l);
+                    max = Mathf.Max(max, l);
+                }
+                Assert.Greater(max - min, 0.05f, name + " has some detail");
+            }
+            VenueTextures.Brick(64, 1, out var brick, out var brickN);
+            Check(brick, "brick");
+            Check(brickN, "brick normal");
+            VenueTextures.Concrete(64, 0.45f, 1, out var concrete, out _);
+            Check(concrete, "concrete");
+            Check(VenueTextures.Wallpaper(64, 1), "wallpaper");
+            Check(VenueTextures.Rug(64, 96, 1), "rug");
+            Check(VenueTextures.Plywood(128, 1), "plywood");
+            Check(VenueTextures.Poster(72, 100, 1), "poster");
+            Check(VenueTextures.Painting(64, 80, 1), "painting");
+
+            // The LED scoreboard is black where nothing is written and lights up the text.
+            var empty = VenueTextures.LedScreen(96, 144, new string[0], 1);
+            var text = VenueTextures.LedScreen(96, 144, new[] { "501", "TARIK 301" }, 1);
+            int Lit(TextureData t)
+            {
+                int n = 0;
+                foreach (var p in t.Pixels) if (p.r > 120) n++;
+                return n;
+            }
+            Assert.AreEqual(0, Lit(empty), "empty screen stays dark");
+            Assert.Greater(Lit(text), 50, "text glows");
+        }
+
+        [Test]
+        public void BoardColoursChangeTheBeds()
+        {
+            // Treble of the 1 (a light segment): green on the classic board, blue on the champion board.
+            Vector2 p = BoardGeometry.TargetPoint(1, 3);
+            Color32 Sample(BoardColors colors)
+            {
+                var r = SisalTextureGenerator.Generate(256, 0f, 1, colors);
+                int px = Mathf.Clamp((int)((p.x / BoardGeometry.BoardRadius * 0.5f + 0.5f) * 256f), 0, 255);
+                int py = Mathf.Clamp((int)((p.y / BoardGeometry.BoardRadius * 0.5f + 0.5f) * 256f), 0, 255);
+                return r.Albedo.Pixels[py * 256 + px];
+            }
+            var classic = Sample(BoardColors.Classic);
+            var champion = Sample(BoardColors.Champion);
+            Assert.Greater(classic.g, classic.b, "classic treble is green");
+            Assert.Greater(champion.b, champion.g, "champion treble is blue");
+        }
+
+        [Test]
         public void BoardFaceLooksAtThePlayer()
         {
             var body = DartboardMeshes.Body();

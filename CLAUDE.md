@@ -28,6 +28,16 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
   `DesktopBuild.RepositoryUrl` zeigt schon auf `tarikokanovic014/DARTFORGE`, GitHub leitet alte Links weiter).
   Echte Spiel-Screenshots gibt es noch nicht: Wenn Tarik welche schickt, nach `docs/images/` legen und in der README
   bei „Bilder“ einbauen.
+- **Version 1.3 (02.11.2026):** Tarik fand den LED-Ring „richtig hässlich“ (zu hell, Zahlenring nicht lesbar), wollte
+  Board/Zahlenring/Surround wählbar, mehr Kulissen, ein schöneres Scoreboard und einen überarbeiteten Pfeil-Editor.
+  Umgesetzt: `Environment/BoardLights.cs` (Lichtlayouts + URP-Lichtmodell, Tests prüfen Gleichmäßigkeit und gleiche
+  Helligkeit aller Lichter; der alte Ring gab dem Zahlenring bis 7× so viel Licht wie dem Bull), LED-Ring jetzt
+  außerhalb des Surrounds, dritte Beleuchtung „Bühnenlicht“. Vier Kulissen (`RoomVenues.cs`: Bar, Bühne, Keller,
+  Wohnzimmer; Texturen in `Procedural/VenueTextures.cs`, werden im Hintergrund-Thread erzeugt, Wechsel live).
+  Board-Look (`Board/BoardStyle.cs`, `Dartboard.ApplyAppearance/SetFace`): 4 Farbpaletten, 3 Spinnen, 3 Zahlenringe,
+  5 Surround-Farben + Logo. Neue Seite „Board & Kulisse“ (`UI/BoardPage.cs`, Kamera `CameraMode.Showcase`).
+  TV-Scoreboard (`UI/Scoreboard.cs`). Pfeil-Editor mit Reitern, Pfeil-Karten, Vorlagen-Dropdown, „Würfeln“ und
+  Werte-Anzeige (`Darts/DartCharacter.cs`).
 - **Bei jeder Änderung am Spiel `GameVersion.Current` erhöhen** (`Scripts/Core/GameVersion.cs`). Die Version steht im
   Menü, und der Desktop-Build merkt sich Version + Hash (siehe unten).
 - **Pfadlänge (02.11.2026):** Tarik hat einmal das Branch-ZIP nach `Downloads\My-project-1-claude-…\My-project-1-claude-…`
@@ -43,9 +53,13 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
 
 - Alles wird **prozedural** erzeugt (Board, Drahtspinne, Zahlen, Darts, Raum, Texturen, Sounds). Einstieg:
   `Assets/DartGame/Scripts/Core/DartGameBootstrap.cs`, Szene `Assets/DartGame/Scenes/DartGame.unity`.
-- Ordner: `Board/` (Geometrie, Wertung), `Darts/` (Design, Profile, Massen-/Aero-Modell), `Physics/`
-  (6-DoF-Flugsimulation, Aufprall), `Gameplay/` (Regeln X01/Cricket/Rund um die Uhr/Training, Checkout,
-  CPU, Wurfsteuerung, Kamera, Werkstatt), `Procedural/`, `Environment/`, `Audio/`, `UI/` (UI Toolkit).
+- Ordner: `Board/` (Geometrie, Wertung, Board-Look), `Darts/` (Design, Profile, Massen-/Aero-Modell, Charakter),
+  `Physics/` (6-DoF-Flugsimulation, Aufprall), `Gameplay/` (Regeln X01/Cricket/Rund um die Uhr/Training, Checkout,
+  CPU, Wurfsteuerung, Kamera, Werkstatt), `Procedural/`, `Environment/` (Kulissen, Board-Lichter), `Audio/`,
+  `UI/` (UI Toolkit; `GameUI` ist partial: `Scoreboard.cs`, `BoardPage.cs`).
+- Kulissen: Jede braucht hinter dem Board eine „weiche“ Fläche von mindestens ±`RoomBuilder.CabinetHalf` bei
+  `CabinetBackZ` (Physik: Fehlwürfe bleiben dort stecken) und darf für Anzeigetafeln `AddDisplay` benutzen
+  (Index 0 = linke Zeilen, 1 = rechte Zeilen von `WriteChalkboards`). Raumgröße/Physik ist für alle gleich.
 - Reine Regel-Logik (`GameModes.cs`, `Checkout.cs`, `BoardGeometry.cs`) ist Unity-frei und getestet.
 - Das ursprüngliche Multiplayer-Template ist seit 1.2 **entfernt** (mit Tariks Zustimmung). `Assets/` enthält nur noch
   `DartGame/` und `Settings/` (URP: `PC_RPAsset`, `PC_Renderer` ohne Renderer-Features, `DefaultVolumeProfile`,
@@ -98,7 +112,7 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
 Profi-Pfeile: Namen **immer abgewandelt** lassen (Tariks Wunsch, keine echten Namen): Luke Lidler, Mike van Gerben,
 Phil Tayler, Gerwin Preis, Peter Rite, Luke Humfrey, Mike Smyth, Fallon Shamrock, Ray van Barnfeld.
 
-Website-Status: Pill „Spielbereit · v1.2“, Roadmap mit `done`-Flag pro Phase (`ROADMAP` in `website/src/App.jsx`),
+Website-Status: Pill „Spielbereit · v1.3“, Roadmap mit `done`-Flag pro Phase (`ROADMAP` in `website/src/App.jsx`),
 Phasen 1–3 fertig, Phase 4 „jetzt“. Checkout-Marker: Position und GSAP-Animation liegen auf getrennten `<g>`
 (`Dartboard.jsx`), sonst bleiben die Marker nach einem Wechsel des Restes an der alten Stelle stehen.
 

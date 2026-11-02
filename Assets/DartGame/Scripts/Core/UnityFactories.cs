@@ -64,6 +64,7 @@ namespace DartGame
         static readonly int BumpMap = Shader.PropertyToID("_BumpMap");
         static readonly int BumpScale = Shader.PropertyToID("_BumpScale");
         static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        static readonly int EmissionMap = Shader.PropertyToID("_EmissionMap");
 
         static Material Create(ref Material cache, string baseName)
         {
@@ -145,6 +146,34 @@ namespace DartGame
             if (m == null) return;
             m.SetTexture(BaseMap, t);
             m.SetTexture(MainTex, t);
+        }
+
+        public static void SetEmissionTexture(Material m, Texture t)
+        {
+            if (m == null) return;
+            m.SetTexture(EmissionMap, t);
+            m.SetTexture(BaseMap, t);
+            m.SetTexture(MainTex, t);
+        }
+
+        /// <summary>Swaps the normal map of a material that was created with one.</summary>
+        public static void SetNormalTexture(Material m, Texture t)
+        {
+            if (m != null) m.SetTexture(BumpMap, t);
+        }
+
+        /// <summary>
+        /// Lit material that glows with a texture (LED screens, signs). Built on the emissive base material so the
+        /// emission shader variant is in the build.
+        /// </summary>
+        public static Material EmissiveTexture(string name, Texture texture, float intensity)
+        {
+            var m = Emissive(name, Color.black, new Color(intensity, intensity, intensity));
+            m.SetTexture(EmissionMap, texture);
+            m.SetTexture(BaseMap, texture);
+            m.SetTexture(MainTex, texture);
+            m.SetColor(BaseColor, new Color(0.08f, 0.08f, 0.08f));
+            return m;
         }
     }
 }

@@ -401,11 +401,8 @@ namespace DartGame
 
         public override string MainScore(PlayerState p) => p.Remaining.ToString();
 
-        public override string SubLine(PlayerState p)
-        {
-            string legs = LegsToWin > 1 ? $"Legs {p.LegsWon}  ·  " : string.Empty;
-            return $"{legs}Ø {p.Stats.Average3:0.0}";
-        }
+        // Legs have their own column on the scoreboard.
+        public override string SubLine(PlayerState p) => $"Ø {p.Stats.Average3:0.0}  ·  {p.LegDarts} Darts";
 
         public override string Hint()
         {
@@ -753,11 +750,7 @@ namespace DartGame
 
         public override string MainScore(PlayerState p) => p.GamePoints.ToString();
 
-        public override string SubLine(PlayerState p)
-        {
-            string legs = LegsToWin > 1 ? $"Legs {p.LegsWon}  ·  " : string.Empty;
-            return $"{legs}Trefferquote {p.Stats.HitRate * 100f:0}%";
-        }
+        public override string SubLine(PlayerState p) => $"Trefferquote {p.Stats.HitRate * 100f:0}%";
 
         public override string Hint() => $"Runde {TargetNumber}/{RoundCount}  ·  Ziel: {TargetNumber}  ·  Single + Double + Triple = Shanghai";
 

@@ -27,6 +27,9 @@ namespace DartGame
         MatchController m_Match;
         WorkshopController m_Workshop;
         BoardLighting m_AppliedLighting;
+        Venue m_AppliedVenue;
+        BoardColors m_AppliedColors;
+        bool m_FaceBusy;
         bool m_Ready;
 
         T Child<T>(string name) where T : Component
@@ -66,19 +69,19 @@ namespace DartGame
 
             DartTextures.EnsureCreated();
             m_Room = Child<RoomBuilder>("Room");
-            m_Room.Build();
+            m_AppliedLighting = m_Settings.lighting;
+            m_AppliedVenue = m_Settings.venue;
+            yield return m_Room.Build(m_Settings.venue, m_Settings.lighting);
             m_Ui.ShowLoading("Presse das Sisal-Board ...", 0.25f);
             yield return null;
 
-            int size = m_Settings.ultraTextures ? 4096 : 2048;
-            float wear = m_Settings.boardWear;
-            int seed = boardSeed;
-            var task = Task.Run(() => SisalTextureGenerator.Generate(size, wear, seed));
+            m_AppliedColors = m_Settings.boardColors;
+            var task = StartFaceGeneration(m_Settings.boardColors);
             float t = 0f;
             while (!task.IsCompleted)
             {
                 t += Time.unscaledDeltaTime;
-                m_Ui.ShowLoading("Presse das Sisal-Board ...", 0.25f + 0.55f * (1f - Mathf.Exp(-t / (size > 2048 ? 3f : 1f))));
+                m_Ui.ShowLoading("Presse das Sisal-Board ...", 0.25f + 0.55f * (1f - Mathf.Exp(-t / (m_Settings.ultraTextures ? 3f : 1f))));
                 yield return null;
             }
             if (task.IsFaulted)
@@ -94,19 +97,27 @@ namespace DartGame
             boardGo.transform.SetParent(transform, false);
             boardGo.transform.position = new Vector3(0f, BoardGeometry.CenterHeight, 0f);
             m_Board = boardGo.AddComponent<Dartboard>();
-            m_Board.Build(task.Result);
+            try
+            {
+                m_Board.Build(task.Result, m_Settings.Appearance);
 
-            m_Throw = Child<ThrowController>("Throw Controller");
-            m_Throw.Init(m_Settings, m_Rig, m_Board, m_Ui.IsPointerOverUI);
-            m_Match = Child<MatchController>("Match");
-            m_Match.Init(m_Settings, m_Library, m_Board, m_Throw, m_Rig, m_Ui, m_Room);
-            m_Workshop = Child<WorkshopController>("Workshop");
-            m_Workshop.Init(m_Library, m_Rig, m_Ui, m_Room);
+                m_Throw = Child<ThrowController>("Throw Controller");
+                m_Throw.Init(m_Settings, m_Rig, m_Board, m_Ui.IsPointerOverUI);
+                m_Match = Child<MatchController>("Match");
+                m_Match.Init(m_Settings, m_Library, m_Board, m_Throw, m_Rig, m_Ui, m_Room);
+                m_Workshop = Child<WorkshopController>("Workshop");
+                m_Workshop.Init(m_Library, m_Rig, m_Ui, m_Room);
 
-            WireEvents();
-            m_AppliedLighting = m_Settings.lighting;
-            m_Room.SetLighting(m_Settings.lighting);
-            ApplySettings();
+                WireEvents();
+                ApplySettings();
+            }
+            catch (System.Exception e)
+            {
+                // Never hang silently on the loading screen: say what happened.
+                Debug.LogError("DARTFORGE: Start fehlgeschlagen: " + e);
+                m_Ui.ShowLoading("Fehler beim Start – bitte Screenshot der Konsole schicken.", 1f);
+                yield break;
+            }
 
             m_Ui.ShowLoading("Poliere die Barrels ...", 0.95f);
             yield return null;
@@ -146,6 +157,11 @@ namespace DartGame
                 m_Match.Rematch();
             };
             m_Ui.SettingsChanged += ApplySettings;
+            m_Ui.ShowcaseRequested += on =>
+            {
+                if (m_Match.InMatch) return;
+                m_Rig.SetMode(on ? CameraMode.Showcase : CameraMode.Menu, 1.4f);
+            };
 
             m_Workshop.BackRequested += () =>
             {
@@ -169,12 +185,60 @@ namespace DartGame
             m_Ui.ShowMainMenu();
         }
 
+        Task<SisalTextureGenerator.Result> StartFaceGeneration(BoardColors colors)
+        {
+            int size = m_Settings.ultraTextures ? 4096 : 2048;
+            float wear = m_Settings.boardWear;
+            int seed = boardSeed;
+            return Task.Run(() => SisalTextureGenerator.Generate(size, wear, seed, colors));
+        }
+
+        /// <summary>New board colours: the face is printed again in the background and swapped when ready.</summary>
+        IEnumerator RepaintBoard()
+        {
+            m_FaceBusy = true;
+            while (m_Board != null && m_Settings.boardColors != m_AppliedColors)
+            {
+                var colors = m_Settings.boardColors;
+                var task = StartFaceGeneration(colors);
+                while (!task.IsCompleted) yield return null;
+                if (task.IsFaulted)
+                {
+                    Debug.LogWarning("DARTFORGE: Board-Farben konnten nicht erzeugt werden: " + task.Exception);
+                    break;
+                }
+                m_Board.SetFace(task.Result);
+                m_AppliedColors = colors;
+            }
+            m_FaceBusy = false;
+        }
+
+        IEnumerator ChangeVenue()
+        {
+            while (m_Room.IsSwitching) yield return null;
+            while (m_AppliedVenue != m_Settings.venue)
+            {
+                var venue = m_Settings.venue;
+                yield return m_Room.SwitchVenue(venue);
+                m_AppliedVenue = venue;
+            }
+        }
+
         void ApplySettings()
         {
-            if (m_Settings.lighting != m_AppliedLighting && m_Room != null)
+            if (m_Room != null && m_Settings.lighting != m_AppliedLighting)
             {
                 m_AppliedLighting = m_Settings.lighting;
                 m_Room.SetLighting(m_Settings.lighting);
+            }
+            if (m_Room != null && m_Settings.venue != m_AppliedVenue && !m_Room.IsSwitching) StartCoroutine(ChangeVenue());
+            if (m_Board != null)
+            {
+                var look = m_Settings.Appearance;
+                var current = m_Board.Appearance;
+                if (look.Spider != current.Spider || look.Numbers != current.Numbers || look.Surround != current.Surround || look.Logo != current.Logo)
+                    m_Board.ApplyAppearance(look);
+                if (m_Settings.boardColors != m_AppliedColors && !m_FaceBusy) StartCoroutine(RepaintBoard());
             }
             m_Post.SetDepthOfField(m_Settings.depthOfField);
             m_Audio.SetVolume(m_Settings.masterVolume);

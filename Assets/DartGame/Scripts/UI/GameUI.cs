@@ -8,7 +8,7 @@ namespace DartGame
     /// <summary>
     /// All menus and the in-game HUD, built in code with UI Toolkit (German texts).
     /// </summary>
-    public class GameUI : MonoBehaviour
+    public partial class GameUI : MonoBehaviour
     {
         public event Action<MatchSettings> StartMatchRequested;
         public event Action TrainingRequested;
@@ -31,12 +31,6 @@ namespace DartGame
         Camera m_Camera;
 
         // HUD elements
-        VisualElement m_Scoreboard;
-        Label m_GameTitle;
-        Label m_LegInfo;
-        readonly Label[] m_DartSlots = new Label[3];
-        Label m_VisitTotal;
-        Label m_Hint;
         Label m_Message;
         Label m_MessageSub;
         float m_MessageUntil;
@@ -196,7 +190,7 @@ namespace DartGame
         public void ShowMainMenu()
         {
             ClearScreens();
-            m_Hud.style.display = DisplayStyle.None;
+            HideHud();
             WorkshopLayer.Clear();
             HidePause();
 
@@ -277,6 +271,7 @@ namespace DartGame
                 more.Add(b);
             }
             More("Training", () => TrainingRequested?.Invoke());
+            More("Board & Kulisse", () => ShowBoardPage(ShowMainMenu));
             More("Einstellungen", () => ShowSettings(ShowMainMenu));
             More("Beenden", Quit);
             col.Add(more);
@@ -696,7 +691,12 @@ namespace DartGame
             scroll.Add(UIKit.Toggle("Nahansicht nach jeder Aufnahme", s.closeUpAfterVisit, v => { s.closeUpAfterVisit = v; Changed(); }));
 
             scroll.Add(UIKit.SectionTitle("02 · Grafik"));
-            scroll.Add(UIKit.FormRow("Board-Beleuchtung", UIKit.Segmented(GameSettings.LightingNames, (int)s.lighting, i => { s.lighting = (BoardLighting)i; Changed(); })));
+            var look = UIKit.Row();
+            look.Add(UIKit.Text($"{GameSettings.VenueNames[(int)s.venue]}  ·  {GameSettings.LightingNames[(int)s.lighting]}  ·  Board {GameSettings.BoardColorNames[(int)s.boardColors]}", 15f, false, UIKit.Muted));
+            look.Add(UIKit.Spacer());
+            bool inMatch = m_HudVisible;
+            look.Add(UIKit.Button("Anpassen  →", () => ShowBoardPage(() => ShowSettings(m_SettingsBack), !inMatch), false, 190f, 15f));
+            scroll.Add(UIKit.FormRow("Board & Kulisse", look));
             scroll.Add(UIKit.Toggle("Tiefenunschärfe", s.depthOfField, v => { s.depthOfField = v; Changed(); }));
             scroll.Add(UIKit.Toggle("Ultra-Texturen 4K (Neustart)", s.ultraTextures, v => { s.ultraTextures = v; Changed(); }));
             scroll.Add(UIKit.Slider("Board-Abnutzung (Neustart)", 0f, 1f, s.boardWear, v => { s.boardWear = v; Changed(); }));
@@ -756,7 +756,7 @@ namespace DartGame
 
         public void ShowResults(GameMode game)
         {
-            m_Hud.style.display = DisplayStyle.None;
+            HideHud();
             bool solo = game.Players.Count == 1;
             string winner = game.Winner != null ? game.Winner.Name : "-";
             string headline = game.Winner == null ? "SPIEL BEENDET" : solo ? "GESCHAFFT!" : winner.ToUpperInvariant() + " GEWINNT!";
@@ -891,74 +891,7 @@ namespace DartGame
 
         void BuildHud()
         {
-            m_Scoreboard = UIKit.Panel(12f);
-            m_Scoreboard.style.position = Position.Absolute;
-            m_Scoreboard.style.left = 24f;
-            m_Scoreboard.style.top = 24f;
-            m_Scoreboard.style.minWidth = 330f;
-            m_Scoreboard.pickingMode = PickingMode.Ignore;
-            m_Hud.Add(m_Scoreboard);
-
-            var top = UIKit.Column();
-            top.style.position = Position.Absolute;
-            top.style.top = 20f;
-            top.style.left = 0f;
-            top.style.right = 0f;
-            top.style.alignItems = Align.Center;
-            top.pickingMode = PickingMode.Ignore;
-            m_GameTitle = UIKit.Display("", 26f, UIKit.Cream);
-            m_GameTitle.style.letterSpacing = 1f;
-            m_GameTitle.style.unityTextOutlineWidth = 0.12f;
-            m_GameTitle.style.unityTextOutlineColor = new Color(0f, 0f, 0f, 0.7f);
-            m_LegInfo = UIKit.Mono("", 12f, UIKit.Muted, 1.8f);
-            top.Add(m_GameTitle);
-            top.Add(m_LegInfo);
-            m_Hud.Add(top);
-
-            var bottom = UIKit.Column();
-            bottom.style.position = Position.Absolute;
-            bottom.style.bottom = 26f;
-            bottom.style.left = 0f;
-            bottom.style.right = 0f;
-            bottom.style.alignItems = Align.Center;
-            bottom.pickingMode = PickingMode.Ignore;
-            var visit = UIKit.Panel(10f);
-            visit.style.flexDirection = FlexDirection.Row;
-            visit.style.alignItems = Align.Center;
-            visit.pickingMode = PickingMode.Ignore;
-            for (int i = 0; i < 3; i++)
-            {
-                var slot = UIKit.Display("–", 28f, UIKit.Hex(0x46444c));
-                slot.style.width = 100f;
-                slot.style.height = 54f;
-                slot.style.unityTextAlign = TextAnchor.MiddleCenter;
-                slot.style.backgroundColor = UIKit.Hex(0x0d0d10);
-                UIKit.Border(slot, 1f, UIKit.Hex(0x1f1f25));
-                UIKit.Radius(slot, 12f);
-                UIKit.Margin(slot, 0f, 7f, 0f, 0f);
-                m_DartSlots[i] = slot;
-                visit.Add(slot);
-            }
-            var total = UIKit.Row();
-            total.style.width = 124f;
-            total.style.height = 54f;
-            total.style.justifyContent = Justify.Center;
-            total.style.backgroundColor = UIKit.Tint(UIKit.Accent, 0.12f);
-            UIKit.Border(total, 1f, UIKit.Mix(UIKit.Card, UIKit.Accent, 0.45f));
-            UIKit.Radius(total, 12f);
-            total.Add(UIKit.Mono("Σ", 14f, UIKit.Accent, 0f));
-            m_VisitTotal = UIKit.Display("0", 32f, UIKit.Cream);
-            m_VisitTotal.style.marginLeft = 8f;
-            m_VisitTotal.style.unityTextAlign = TextAnchor.MiddleCenter;
-            total.Add(m_VisitTotal);
-            visit.Add(total);
-            bottom.Add(visit);
-            m_Hint = UIKit.Mono("", 16f, UIKit.Accent, 1.6f);
-            m_Hint.style.marginTop = 10f;
-            m_Hint.style.unityTextOutlineWidth = 0.12f;
-            m_Hint.style.unityTextOutlineColor = new Color(0f, 0f, 0f, 0.8f);
-            bottom.Add(m_Hint);
-            m_Hud.Add(bottom);
+            BuildScoreboardHud();
 
             // Flick power meter.
             m_PowerPanel = UIKit.Panel(10f);
@@ -1043,8 +976,6 @@ namespace DartGame
             m_Controls.style.maxWidth = 520f;
             m_Hud.Add(m_Controls);
 
-            UIKit.IgnorePicking(top);
-            UIKit.IgnorePicking(bottom);
             UIKit.IgnorePicking(m_PowerPanel);
 
             var pause = UIKit.Button("II", () => PauseRequested?.Invoke(), false, 52f, 16f);
@@ -1059,112 +990,25 @@ namespace DartGame
             ClearScreens();
             HidePause();
             m_Hud.style.display = DisplayStyle.Flex;
+            m_HudVisible = true;
             m_GameTitle.text = game.Title;
             RefreshControlsHelp();
             RefreshScoreboard(game);
         }
 
-        public void HideHud() => m_Hud.style.display = DisplayStyle.None;
+        public void HideHud()
+        {
+            m_Hud.style.display = DisplayStyle.None;
+            m_HudVisible = false;
+        }
+
+        bool m_HudVisible;
 
         public void RefreshControlsHelp()
         {
             m_Controls.text = m_Settings.throwControl == ThrowControl.Flick
                 ? "Maus: zielen  ·  Linke Taste halten, kurz zurückziehen und nach oben schnippen: werfen\nRechte Taste: konzentrieren  ·  Mausrad: Zoom  ·  Esc: Pause"
                 : "Maus: zielen  ·  Linksklick: werfen\nRechte Taste: konzentrieren  ·  Mausrad: Zoom  ·  Esc: Pause";
-        }
-
-        public void RefreshScoreboard(GameMode game)
-        {
-            m_Scoreboard.Clear();
-            var cricket = game as CricketMode;
-            m_LegInfo.text = (game.IsTraining ? "" : (game.LegsToWin > 1 ? $"Leg {game.LegNumber}  ·  First to {game.LegsToWin}" : $"Runde {game.Round}")).ToUpperInvariant();
-
-            for (int i = 0; i < game.Players.Count; i++)
-            {
-                var p = game.Players[i];
-                bool current = i == game.CurrentIndex && !game.IsFinished;
-                var row = UIKit.Column();
-                UIKit.Padding(row, 8f, 14f);
-                UIKit.Radius(row, 14f);
-                row.style.marginBottom = 6f;
-                UIKit.Border(row, 1f, current ? UIKit.Mix(UIKit.Card, UIKit.Accent, 0.6f) : UIKit.Line);
-                row.style.backgroundColor = current ? UIKit.Tint(UIKit.Accent, 0.12f) : UIKit.Card;
-                row.pickingMode = PickingMode.Ignore;
-
-                var line = UIKit.Row();
-                line.Add(Dot(current ? UIKit.Accent : UIKit.GhostBorder, 8f));
-                var name = UIKit.Text(p.Name + (p.IsCpu ? "  ·  CPU" : ""), 17f, true, current ? UIKit.Cream : UIKit.Muted);
-                name.style.marginLeft = 10f;
-                name.style.flexGrow = 1f;
-                line.Add(name);
-                var score = UIKit.Display(game.MainScore(p), 48f, current ? UIKit.Cream : UIKit.Muted);
-                score.style.marginLeft = 16f;
-                line.Add(score);
-                row.Add(line);
-
-                var sub = UIKit.Mono(game.SubLine(p), 12f, UIKit.Muted, 0.6f);
-                sub.style.marginLeft = 18f;
-                sub.style.marginTop = -4f;
-                row.Add(sub);
-
-                if (cricket != null) row.Add(CricketMarks(p));
-                m_Scoreboard.Add(row);
-            }
-            UIKit.IgnorePicking(m_Scoreboard);
-        }
-
-        static VisualElement CricketMarks(PlayerState p)
-        {
-            var grid = UIKit.Row();
-            grid.style.marginLeft = 18f;
-            grid.style.marginTop = 4f;
-            for (int i = 0; i < CricketMode.Numbers.Length; i++)
-            {
-                var cell = UIKit.Column();
-                cell.style.alignItems = Align.Center;
-                cell.style.width = 36f;
-                var n = UIKit.Text(i == 6 ? "B" : CricketMode.Numbers[i].ToString(), 12f, true, UIKit.Muted);
-                cell.Add(n);
-                int marks = p.CricketMarks[i];
-                var m = UIKit.Text(marks == 0 ? "" : marks == 1 ? "/" : "X", 16f, true, marks >= 3 ? UIKit.Green : UIKit.Cream);
-                m.style.width = 22f;
-                m.style.height = 22f;
-                m.style.unityTextAlign = TextAnchor.MiddleCenter;
-                if (marks >= 3)
-                {
-                    UIKit.Radius(m, 11f);
-                    UIKit.Border(m, 2f, UIKit.Green);
-                }
-                cell.Add(m);
-                grid.Add(cell);
-            }
-            return grid;
-        }
-
-        public void SetVisit(IList<string> labels, int total, string hint)
-        {
-            for (int i = 0; i < 3; i++)
-            {
-                string t = labels != null && i < labels.Count ? labels[i] : "";
-                var slot = m_DartSlots[i];
-                bool empty = string.IsNullOrEmpty(t);
-                slot.text = empty ? "–" : t.ToUpperInvariant();
-                slot.style.fontSize = t.Length > 6 ? 16f : 28f;
-                Color text = UIKit.Hex(0x46444c), bg = UIKit.Hex(0x0d0d10), border = UIKit.Hex(0x1f1f25);
-                if (!empty)
-                {
-                    text = UIKit.Cream;
-                    border = UIKit.Hex(0x3a3a44);
-                    if (t.StartsWith("T")) { text = UIKit.Accent; bg = UIKit.Tint(UIKit.Accent, 0.1f); border = UIKit.Mix(UIKit.Card, UIKit.Accent, 0.5f); }
-                    else if (t.StartsWith("D")) { text = UIKit.Hex(0x4ade80); border = UIKit.Mix(UIKit.Card, UIKit.Hex(0x4ade80), 0.45f); }
-                    else if (t == "Bull" || t == "25") { text = UIKit.Gold; border = UIKit.Mix(UIKit.Card, UIKit.Gold, 0.45f); }
-                }
-                slot.style.color = text;
-                slot.style.backgroundColor = bg;
-                UIKit.Border(slot, 1f, border);
-            }
-            m_VisitTotal.text = total.ToString();
-            m_Hint.text = (hint ?? "").ToUpperInvariant();
         }
 
         /// <summary>
