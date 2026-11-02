@@ -1,22 +1,37 @@
-# DARTFORGE – das realistische Dartspiel (Unity 6 · URP)
+# DARTFORGE – das realistische Dartspiel
 
-*Schmiede deinen Pfeil. Wirf die 180.*
+*Schmiede deinen Pfeil. Wirf die 180.* · Version 1.1 · Unity 6000.6.2f1 (URP)
 
-Ein Steeltip-Dartspiel mit echter Flugphysik, einem nach Turniermaßen gebauten Sisal-Board und einem
-**Pfeil-Editor**, in dem du deine eigenen Dartpfeile Teil für Teil zusammenbaust. Das Gewicht, der
-Schwerpunkt und das Flugverhalten jedes Darts werden aus Material und Form berechnet. Aussehen, Farben und
-Schriften kommen von der DARTFORGE-Website (`website/`).
+Ein Steeltip-Dartspiel mit echter Flugphysik, einem Board nach Turniermaßen und einem **Pfeil-Editor**, in dem du
+deine eigenen Darts baust. Alles (Board, Darts, Raum, Texturen, Sounds) wird beim Start im Code erzeugt.
 
-Alles wird beim Start prozedural erzeugt: Board, Drahtspinne, Zahlen, Darts, Flights, Raum, Texturen und
-sogar die Geräusche. Es werden keine externen Modelle, Texturen oder Audiodateien benötigt.
+## In 4 Schritten spielen
 
-## Als Desktop-Spiel starten (Doppelklick, ohne Unity)
+1. **Herunterladen:** oben auf dieser Seite den grünen Button **Code → Download ZIP** klicken.
+2. **Nach `C:\` entpacken:** Rechtsklick auf die ZIP-Datei → *Alle extrahieren…* → als Ziel nur **`C:\`**
+   eintippen → *Extrahieren*. Den neuen Ordner auf `C:` in **`DARTFORGE`** umbenennen.
+   In `C:\DARTFORGE` liegen dann direkt `Assets`, `Packages` und `ProjectSettings`.
+   *Wichtig: kurzer Pfad! In `Downloads\…\…` gibt es Fehler (siehe [Probleme](#wichtig-kurzer-projektpfad-windows)).*
+3. **Unity Hub:** *Add → Add project from disk →* `C:\DARTFORGE` → öffnen. Das erste Laden dauert ein paar Minuten.
+4. Unity fragt **„Soll DARTFORGE jetzt als richtiges Desktop-Spiel gebaut werden?“** → **Jetzt bauen**.
+   Danach liegt **DARTFORGE** auf dem Desktop: Doppelklick, und das Spiel startet ohne Unity.
 
-1. Projekt einmal mit **Unity 6000.6.2f1** öffnen (die im Projekt eingestellte Version).
-2. Unity fragt beim ersten Öffnen: **„Soll DARTFORGE jetzt als richtiges Desktop-Spiel gebaut werden?“** →
-   **Jetzt bauen**. (Später jederzeit über das Menü **DARTFORGE → Desktop-Spiel bauen**.)
-3. Warten, bis der Build fertig ist. Beim ersten Mal dauert das ein paar Minuten, weil Unity die Shader kompiliert.
-4. Fertig: Auf dem Desktop liegt jetzt **DARTFORGE**. Doppelklick, und das Spiel startet im Vollbild, ganz ohne Unity.
+Neue Version? Siehe [Updates holen](#updates-holen-ganz-einfach) – Unity bietet danach selbst an, das
+Desktop-Spiel zu aktualisieren.
+
+## Was liegt wo?
+
+| Ordner | Inhalt |
+| --- | --- |
+| `Assets/DartGame/` | **das Spiel** (Code, Szene, Schriften, Tests) |
+| `website/` | die DARTFORGE-Website (Vite + React + three.js) |
+| `README.md`, `CLAUDE.md` | diese Anleitung und Notizen für die Weiterarbeit mit Claude |
+| alles andere in `Assets/` (`Art`, `Audio`, `Scenes`, `Scripts` …) | Reste des ursprünglichen Unity-Multiplayer-Templates, vom Spiel nicht benutzt |
+
+## Desktop-Spiel im Detail
+
+Menü **DARTFORGE → Desktop-Spiel bauen** (oder die Frage beim Öffnen). Später jederzeit wieder, die Verknüpfung
+auf dem Desktop bleibt gleich.
 
 Der Build landet in einem festen Ordner außerhalb des Projekts (Windows: `%LOCALAPPDATA%\DARTFORGE\Spiel`).
 Die Verknüpfung auf dem Desktop funktioniert deshalb auch dann weiter, wenn du den Projektordner durch einen neuen
@@ -28,8 +43,9 @@ das DARTFORGE-Logo als Symbol. Weitere Menüpunkte: **Desktop-Spiel starten**, *
 
 Am bequemsten mit [GitHub Desktop](https://desktop.github.com/):
 
-1. **Einmalig:** GitHub Desktop installieren, anmelden, *File → Clone repository → My-project-1 → Clone*. Den
-   geklonten Ordner im Unity Hub mit *Add → Add project from disk* hinzufügen.
+1. **Einmalig:** GitHub Desktop installieren, anmelden, *File → Clone repository → My-project-1*, als
+   *Local path* **`C:\DARTFORGE`** eintragen → *Clone*. Den Ordner im Unity Hub mit *Add → Add project from disk*
+   hinzufügen.
 2. **Bei jedem Update:** In GitHub Desktop *Fetch origin* und dann *Pull origin* klicken.
 3. Projekt in Unity öffnen. Unity merkt, dass sich das Spiel geändert hat, und fragt:
    **„Soll das Desktop-Spiel jetzt auf den neuen Stand gebracht werden?“** → *Jetzt aktualisieren*. Fertig, das
