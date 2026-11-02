@@ -112,7 +112,7 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
 Profi-Pfeile: Namen **immer abgewandelt** lassen (Tariks Wunsch, keine echten Namen): Luke Lidler, Mike van Gerben,
 Phil Tayler, Gerwin Preis, Peter Rite, Luke Humfrey, Mike Smyth, Fallon Shamrock, Ray van Barnfeld.
 
-Website-Status: Pill „Spielbereit · v1.2“, Roadmap mit `done`-Flag pro Phase (`ROADMAP` in `website/src/App.jsx`),
+Website-Status: Pill „Spielbereit · v1.3“, Roadmap mit `done`-Flag pro Phase (`ROADMAP` in `website/src/App.jsx`),
 Phasen 1–3 fertig, Phase 4 „jetzt“. Checkout-Marker: Position und GSAP-Animation liegen auf getrennten `<g>`
 (`Dartboard.jsx`), sonst bleiben die Marker nach einem Wechsel des Restes an der alten Stelle stehen.
 
