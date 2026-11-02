@@ -34,6 +34,20 @@ export const PRESETS = [
   { name: 'Ice', cfg: { material: 'blue', shape: 'straight', grip: 'rings', weight: 21, tip: 'swiss', shaft: 'medium', flight: 'standard', flightColor: 'clear', pattern: 'solid' } }
 ];
 
+/* Pfeile im Stil bekannter Profis – Namen bewusst abgewandelt (nicht die echten Spieler, keine offiziellen Darts).
+   Gleiche Pfeile wie im Spiel (DartCatalog.CreateProPresets). */
+export const PRO_PRESETS = [
+  { name: 'Luke Lidler', cfg: { material: 'w95', shape: 'straight', grip: 'rings', weight: 23, tip: 'swiss', shaft: 'short', flight: 'standard', flightColor: '#d9a93a', pattern: 'stripes' } },
+  { name: 'Mike van Gerben', cfg: { material: 'w95', shape: 'straight', grip: 'shark', weight: 23, tip: 'swiss', shaft: 'medium', flight: 'standard', flightColor: '#16a35a', pattern: 'stripes' } },
+  { name: 'Phil Tayler', cfg: { material: 'w90', shape: 'straight', grip: 'rings', weight: 26, tip: 'steel', shaft: 'medium', flight: 'standard', flightColor: '#111111', pattern: 'solid' } },
+  { name: 'Gerwin Preis', cfg: { material: 'blue', shape: 'straight', grip: 'shark', weight: 23, tip: 'swiss', shaft: 'short', flight: 'kite', flightColor: '#22d3ee', pattern: 'solid' } },
+  { name: 'Peter Rite', cfg: { material: 'w90', shape: 'torpedo', grip: 'rings', weight: 22, tip: 'swiss', shaft: 'short', flight: 'standard', flightColor: '#16a35a', pattern: 'flame' } },
+  { name: 'Luke Humfrey', cfg: { material: 'w90', shape: 'straight', grip: 'rings', weight: 24, tip: 'swiss', shaft: 'medium', flight: 'standard', flightColor: '#1e3a8a', pattern: 'stripes' } },
+  { name: 'Mike Smyth', cfg: { material: 'w95', shape: 'straight', grip: 'rings', weight: 23, tip: 'swiss', shaft: 'medium', flight: 'standard', flightColor: '#e3262f', pattern: 'solid' } },
+  { name: 'Fallon Shamrock', cfg: { material: 'w90', shape: 'torpedo', grip: 'smooth', weight: 20, tip: 'swiss', shaft: 'medium', flight: 'pear', flightColor: '#ff2e88', pattern: 'solid' } },
+  { name: 'Ray van Barnfeld', cfg: { material: 'w90', shape: 'straight', grip: 'smooth', weight: 23, tip: 'steel', shaft: 'medium', flight: 'standard', flightColor: '#ff7a00', pattern: 'solid' } }
+];
+
 export const DEFAULT_CFG = PRESETS[0].cfg;
 
 export const POINT_LEN = 32;

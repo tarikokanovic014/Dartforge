@@ -42,11 +42,14 @@ namespace DartGame
     /// <summary>Small helper library to build a consistent UI Toolkit interface from code (DARTFORGE design).</summary>
     public static class UIKit
     {
-        // Colours of the DARTFORGE website.
+        // Colours of the DARTFORGE website. Surfaces are opaque on purpose: thin transparent layers look very
+        // different in a linear colour space project and let the bright 3D scene shine through.
         public static readonly Color Background = Hex(0x070708);
-        public static readonly Color PanelColor = Hex(0x0e0e11, 0.92f);
-        public static readonly Color PanelLight = Hex(0x15151a, 0.95f);
-        public static readonly Color Line = new Color(1f, 1f, 1f, 0.08f);
+        public static readonly Color PanelColor = Hex(0x0e0e11);
+        public static readonly Color PanelLight = Hex(0x15151a);
+        public static readonly Color Card = Hex(0x121216);
+        public static readonly Color CardHover = Hex(0x1a1a20);
+        public static readonly Color Line = Hex(0x23232a);
         public static readonly Color Accent = Hex(0xff3b3b);
         public static readonly Color AccentHover = Hex(0xff5f5f);
         public static readonly Color AccentDark = Hex(0xe3262f);
@@ -58,12 +61,18 @@ namespace DartGame
         public static readonly Color Sand = Hex(0xefe3c4);
         public static readonly Color Muted = Hex(0x8d8b93);
         public static readonly Color Ink = Hex(0x0a0a0a);
-        public static readonly Color ButtonColor = new Color(1f, 1f, 1f, 0.05f);
-        public static readonly Color ButtonHover = new Color(1f, 1f, 1f, 0.11f);
-        public static readonly Color GhostBorder = new Color(1f, 1f, 1f, 0.16f);
+        public static readonly Color ButtonColor = Hex(0x18181d);
+        public static readonly Color ButtonHover = Hex(0x24242b);
+        public static readonly Color GhostBorder = Hex(0x34343c);
 
         public static Color Hex(int rgb, float alpha = 1f) =>
             new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, alpha);
+
+        /// <summary>Opaque mix of two colours (used instead of transparent tints).</summary>
+        public static Color Mix(Color a, Color b, float t) => new Color(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1f);
+
+        /// <summary>A colour tinted into the card background, e.g. a mode colour at 15 %.</summary>
+        public static Color Tint(Color c, float amount) => Mix(Card, c, amount);
 
         public static VisualElement Element(string name = null)
         {
@@ -339,6 +348,110 @@ namespace DartGame
             var l = Kicker(text);
             Margin(l, 18f, 0f, 6f, 0f);
             return l;
+        }
+
+        /// <summary>
+        /// Row of buttons where exactly one is selected (like the ".seg" buttons of the website editor).
+        /// </summary>
+        public static VisualElement Segmented(IList<string> labels, int selected, Action<int> onSelect, float fontSize = 15f)
+        {
+            var row = Row();
+            row.style.flexWrap = Wrap.Wrap;
+            int current = selected;
+            var buttons = new List<Button>();
+            void Refresh()
+            {
+                for (int i = 0; i < buttons.Count; i++)
+                {
+                    bool on = i == current;
+                    buttons[i].style.backgroundColor = on ? Accent : ButtonColor;
+                    buttons[i].style.color = on ? Ink : Cream;
+                    Border(buttons[i], 1f, on ? Accent : Line);
+                }
+            }
+            for (int i = 0; i < labels.Count; i++)
+            {
+                int index = i;
+                var b = new Button(() =>
+                {
+                    AudioManager.Ui(Sfx.Click, 0.6f);
+                    current = index;
+                    Refresh();
+                    onSelect?.Invoke(index);
+                });
+                b.text = labels[i];
+                b.style.fontSize = fontSize;
+                bool hasFont = Fonts.Apply(b, Fonts.Bold);
+                b.style.unityFontStyleAndWeight = hasFont ? FontStyle.Normal : FontStyle.Bold;
+                b.style.height = fontSize * 2.4f;
+                Radius(b, 10f);
+                Margin(b, 3f, 6f, 3f, 0f);
+                Padding(b, 0f, 14f);
+                b.RegisterCallback<PointerEnterEvent>(_ => { if (index != current) b.style.backgroundColor = ButtonHover; });
+                b.RegisterCallback<PointerLeaveEvent>(_ => Refresh());
+                buttons.Add(b);
+                row.Add(b);
+            }
+            Refresh();
+            return row;
+        }
+
+        /// <summary>Label on the left, control on the right (one line of a settings form).</summary>
+        public static VisualElement FormRow(string label, VisualElement control, float labelWidth = 220f)
+        {
+            var row = Row();
+            row.style.marginTop = 6f;
+            row.style.marginBottom = 6f;
+            var l = Text(label, 16f, false, Cream);
+            l.style.width = labelWidth;
+            l.style.minWidth = labelWidth;
+            row.Add(l);
+            control.style.flexGrow = 1f;
+            row.Add(control);
+            return row;
+        }
+
+        /// <summary>"‹ value ›" control that steps through a list (compact alternative to a dropdown).</summary>
+        public static VisualElement Stepper(IList<string> values, int index, Action<int> onChange, float width = 230f)
+        {
+            var row = Row();
+            row.style.width = width;
+            row.style.height = 40f;
+            row.style.backgroundColor = PanelLight;
+            Border(row, 1f, Line);
+            Radius(row, 10f);
+            int current = Mathf.Clamp(index, 0, Mathf.Max(0, values.Count - 1));
+            var label = Text(values.Count > 0 ? values[current] : "", 15f, true, Cream);
+            label.style.flexGrow = 1f;
+            label.style.unityTextAlign = TextAnchor.MiddleCenter;
+            label.style.whiteSpace = WhiteSpace.NoWrap;
+            Button Arrow(string text, int delta)
+            {
+                var b = new Button(() =>
+                {
+                    if (values.Count == 0) return;
+                    AudioManager.Ui(Sfx.Click, 0.5f);
+                    current = (current + delta + values.Count) % values.Count;
+                    label.text = values[current];
+                    onChange?.Invoke(current);
+                });
+                b.text = text;
+                b.style.width = 34f;
+                b.style.height = 38f;
+                b.style.fontSize = 20f;
+                b.style.color = Accent;
+                b.style.backgroundColor = new Color(0f, 0f, 0f, 0f);
+                Border(b, 0f, Line);
+                Padding(b, 0f);
+                Margin(b, 0f, 0f, 0f, 0f);
+                b.RegisterCallback<PointerEnterEvent>(_ => b.style.color = AccentHover);
+                b.RegisterCallback<PointerLeaveEvent>(_ => b.style.color = Accent);
+                return b;
+            }
+            row.Add(Arrow("‹", -1));
+            row.Add(label);
+            row.Add(Arrow("›", 1));
+            return row;
         }
 
         /// <summary>Colour picker: a palette of swatches plus hue / saturation / brightness sliders.</summary>

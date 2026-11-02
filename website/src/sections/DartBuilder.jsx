@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
-  MATERIALS, SHAPES, GRIPS, TIPS, SHAFTS, FLIGHTS, PATTERNS, FLIGHT_COLORS, PRESETS, DEFAULT_CFG,
+  MATERIALS, SHAPES, GRIPS, TIPS, SHAFTS, FLIGHTS, PATTERNS, FLIGHT_COLORS, PRESETS, PRO_PRESETS, DEFAULT_CFG,
   createDart, disposeGroup, buildProfiles, centerOfGravity, flightStats
 } from '../lib/dartModel';
 
@@ -210,6 +210,14 @@ export default function DartBuilder({ onThrow }) {
           <button className="dice" onClick={randomize} title="Zufälliger Pfeil">
             🎲 Zufall
           </button>
+        </div>
+        <div className="presets pros">
+          <span className="presets-label">Im Stil der Profis · Namen abgewandelt</span>
+          {PRO_PRESETS.map(p => (
+            <button key={p.name} onClick={() => setCfg(p.cfg)}>
+              {p.name}
+            </button>
+          ))}
         </div>
 
         <div className="panel-grid">

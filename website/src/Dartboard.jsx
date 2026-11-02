@@ -102,12 +102,17 @@ export default function Dartboard({ className = '', style, highlight = [], numbe
       {highlight.map((h, k) => {
         const [x, y] = targetPoint(h.ring, h.n);
         const dup = highlight.slice(0, k).filter(o => o.ring === h.ring && o.n === h.n).length;
+        // Position (äußere Gruppe) und Pop-Animation (innere Gruppe .hl-marker) sind getrennt: GSAP merkt sich
+        // die Transformation des animierten Elements. Läge die Position darauf, blieben die Marker nach einem
+        // Wechsel des Restes an der alten Stelle stehen (z. B. Marker 1 auf der 7 statt auf T18).
         return (
-          <g key={`m${k}`} className="hl-marker" transform={`translate(${x + dup * 26} ${-y - dup * 6})`}>
-            <circle r="15" fill="#ff3b3b" stroke="#fff" strokeWidth="2.5" />
-            <text fontSize="17" fill="#fff" textAnchor="middle" dominantBaseline="central" fontFamily="Anton, Impact, sans-serif">
-              {k + 1}
-            </text>
+          <g key={`m${k}-${h.ring}${h.n}`} transform={`translate(${x + dup * 26} ${-y - dup * 6})`}>
+            <g className="hl-marker">
+              <circle r="15" fill="#ff3b3b" stroke="#fff" strokeWidth="2.5" />
+              <text fontSize="17" fill="#fff" textAnchor="middle" dominantBaseline="central" fontFamily="Anton, Impact, sans-serif">
+                {k + 1}
+              </text>
+            </g>
           </g>
         );
       })}

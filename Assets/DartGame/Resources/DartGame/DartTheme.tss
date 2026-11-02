@@ -1,3 +1,162 @@
 @import url("unity-theme://default");
 
+/* DARTFORGE theme: dark form controls in the colours of the website.
+   bg #070708 · panel #0e0e11 · field #15151a · line #2a2a32 · text #f4f1ea · muted #8d8b93 · red #ff3b3b */
+
 VisualElement {}
+
+/* ----- Labels of fields ----- */
+.unity-base-field__label {
+    color: #f4f1ea;
+    font-size: 16px;
+}
+
+/* ----- Text fields ----- */
+.unity-base-text-field__input,
+.unity-text-field__input {
+    background-color: #15151a;
+    border-color: #2a2a32;
+    border-width: 1px;
+    border-radius: 10px;
+    color: #f4f1ea;
+    padding-left: 12px;
+    padding-right: 12px;
+    min-height: 40px;
+    -unity-text-align: middle-left;
+}
+
+.unity-base-text-field__input:hover,
+.unity-text-field__input:hover {
+    border-color: #3a3a44;
+}
+
+.unity-base-text-field:focus .unity-base-text-field__input,
+.unity-text-field:focus .unity-text-field__input {
+    border-color: #ff3b3b;
+}
+
+/* ----- Dropdowns ----- */
+.unity-base-popup-field__input {
+    background-color: #15151a;
+    border-color: #2a2a32;
+    border-width: 1px;
+    border-radius: 10px;
+    color: #f4f1ea;
+    padding-left: 12px;
+    padding-right: 10px;
+    min-height: 40px;
+}
+
+.unity-base-popup-field__input:hover {
+    background-color: #1c1c22;
+    border-color: #3a3a44;
+}
+
+.unity-base-popup-field__text {
+    color: #f4f1ea;
+}
+
+.unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: #ff3b3b;
+}
+
+/* The menu that opens below a dropdown (lives at the panel root). */
+.unity-base-dropdown {
+    -unity-font-definition: url("Fonts/SpaceGrotesk-Regular.ttf");
+}
+
+.unity-base-dropdown__container-outer {
+    background-color: #15151a;
+    border-color: #2a2a32;
+    border-width: 1px;
+    border-radius: 10px;
+}
+
+.unity-base-dropdown__container-inner {
+    background-color: #15151a;
+    border-width: 0;
+}
+
+.unity-base-dropdown__item {
+    color: #f4f1ea;
+    min-height: 32px;
+    padding-left: 6px;
+}
+
+.unity-base-dropdown__item:hover {
+    background-color: #ff3b3b;
+    color: #0a0a0a;
+}
+
+.unity-base-dropdown__label {
+    color: #f4f1ea;
+    font-size: 15px;
+}
+
+.unity-base-dropdown__item:hover .unity-base-dropdown__label {
+    color: #0a0a0a;
+}
+
+.unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: #ff3b3b;
+}
+
+/* ----- Sliders ----- */
+.unity-base-slider__tracker {
+    background-color: #2a2a32;
+    border-width: 0;
+    border-radius: 3px;
+}
+
+.unity-base-slider__dragger {
+    background-color: #ff3b3b;
+    border-width: 0;
+    border-radius: 9px;
+}
+
+.unity-base-slider__dragger-border {
+    border-width: 0;
+}
+
+/* ----- Toggles ----- */
+.unity-toggle__checkmark {
+    background-color: #15151a;
+    border-color: #3a3a44;
+    border-width: 1px;
+    border-radius: 5px;
+    -unity-background-image-tint-color: #ff3b3b;
+}
+
+.unity-toggle:hover .unity-toggle__checkmark {
+    border-color: #ff3b3b;
+}
+
+/* ----- Scrollbars: thin, dark, without arrow buttons ----- */
+.unity-scroller--vertical {
+    width: 10px;
+}
+
+.unity-scroller--vertical .unity-scroller__low-button,
+.unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
+}
+
+.unity-scroller--vertical .unity-scroller__slider {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.unity-scroller .unity-base-slider__tracker {
+    background-color: #111114;
+    border-width: 0;
+}
+
+.unity-scroller .unity-base-slider__dragger {
+    background-color: #3a3a44;
+    border-width: 0;
+    border-radius: 5px;
+}
+
+.unity-scroller .unity-base-slider__dragger:hover {
+    background-color: #ff3b3b;
+}

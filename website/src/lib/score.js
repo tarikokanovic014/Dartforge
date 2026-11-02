@@ -25,49 +25,71 @@ export function targetPoint(ring, n) {
   return [Math.cos(a) * r, Math.sin(a) * r];
 }
 
-/* ---------------- Checkout ---------------- */
-const ALL = [];
-for (let n = 20; n >= 1; n--) ALL.push({ label: `T${n}`, value: n * 3, ring: 'T', n, pen: n >= 18 ? 0 : n >= 10 ? 2 : 8 });
-for (let n = 20; n >= 1; n--) ALL.push({ label: `${n}`, value: n, ring: 'S', n, pen: 1 });
-ALL.push({ label: '25', value: 25, ring: 'OB', n: 25, pen: 3 });
-ALL.push({ label: 'BULL', value: 50, ring: 'B', n: 25, pen: 10 });
-for (let n = 20; n >= 1; n--) ALL.push({ label: `D${n}`, value: n * 2, ring: 'D', n, pen: 6 });
+/* ---------------- Checkout ----------------
+   Gleiche Logik wie im Spiel (Assets/DartGame/Scripts/Gameplay/Checkout.cs, Double Out):
+   jede Route bekommt "Kosten", die günstigste gewinnt. Große Triples zum Stellen (T20 zuerst),
+   Lieblingsdoppel zum Finish (D20, D16, dann D10 ...). 140 = T20 T20 D10, 170 = T20 T20 Bull. */
+const seg = (ring, n) => {
+  if (n === 25) return ring === 'D' ? { label: 'BULL', value: 50, ring: 'B', n: 25, mult: 2 } : { label: '25', value: 25, ring: 'OB', n: 25, mult: 1 };
+  const mult = ring === 'T' ? 3 : ring === 'D' ? 2 : 1;
+  return { label: `${ring === 'S' ? '' : ring}${n}`, value: n * mult, ring, n, mult };
+};
+const SEGMENTS = [];
+for (let n = 20; n >= 1; n--) SEGMENTS.push(seg('T', n));
+for (let n = 20; n >= 1; n--) SEGMENTS.push(seg('S', n));
+for (let n = 20; n >= 1; n--) SEGMENTS.push(seg('D', n));
+SEGMENTS.push(seg('S', 25), seg('D', 25));
 
-const DOUBLE_RANK = [20, 16, 8, 18, 12, 10, 4, 14, 2, 6, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1];
-const FINISHERS = [
-  ...DOUBLE_RANK.map((n, i) => ({ label: `D${n}`, value: n * 2, ring: 'D', n, rank: i })),
-  { label: 'BULL', value: 50, ring: 'B', n: 25, rank: 9 }
-];
-const finByValue = new Map();
-FINISHERS.forEach(f => {
-  if (!finByValue.has(f.value) || finByValue.get(f.value).rank > f.rank) finByValue.set(f.value, f);
-});
+const POPULAR = new Set([20, 19, 18, 17, 16]);
+function setupCost(h) {
+  if (h.n === 25) return h.mult === 2 ? 3.2 : 2.4;
+  if (h.mult === 1) return 0.2 + (POPULAR.has(h.n) ? 0 : 0.05);
+  if (h.mult === 3) return h.n === 20 ? 1.0 : h.n === 19 ? 1.05 : POPULAR.has(h.n) ? 1.1 : 1.4;
+  return 2.2; // Doppel als Stellpfeil sind Verschwendung
+}
+function finishCost(f) {
+  if (f.n === 25) return 2.4;
+  switch (f.n) {
+    case 20: case 16: return 1.0;
+    case 10: return 1.05;
+    case 8: case 18: case 12: return 1.15;
+    case 4: case 14: case 6: return 1.3;
+    case 3: case 1: return 1.7;
+    default: return 1.5;
+  }
+}
+const FINISHES = SEGMENTS.filter(s => s.mult === 2);
+const DART = 1.5; // Zwei-Pfeil-Finish (T20 Bull) schlägt Drei-Pfeil-Finish (T20 18 D16)
 
 const cache = new Map();
 export function checkout(score) {
   if (cache.has(score)) return cache.get(score);
   let best = null;
+  let bestCost = Infinity;
   const consider = (darts, cost) => {
-    if (!best || cost < best.cost) best = { darts, cost };
+    if (cost < bestCost) {
+      bestCost = cost;
+      best = darts;
+    }
   };
   if (score >= 2 && score <= 170) {
-    const f1 = finByValue.get(score);
-    if (f1) consider([f1], 100 + f1.rank * 3);
-    for (const a of ALL) {
-      const r1 = score - a.value;
-      const f2 = finByValue.get(r1);
-      if (f2) consider([a, f2], 200 + f2.rank * 3 + a.pen);
+    for (const f of FINISHES) if (f.value === score) consider([f], finishCost(f) + DART);
+    for (const a of SEGMENTS) {
+      const rest = score - a.value;
+      if (rest <= 0) continue;
+      for (const f of FINISHES) if (f.value === rest) consider([a, f], setupCost(a) + finishCost(f) + 2 * DART);
     }
-    if (!best) {
-      for (const a of ALL) {
-        for (const b of ALL) {
-          const f3 = finByValue.get(score - a.value - b.value);
-          if (f3) consider([a, b, f3], 300 + f3.rank * 3 + a.pen + b.pen);
-        }
+    for (const a of SEGMENTS) {
+      const restA = score - a.value;
+      if (restA <= 1) continue;
+      for (const b of SEGMENTS) {
+        const restB = restA - b.value;
+        if (restB <= 0) continue;
+        // Symmetrische Kosten: bei Gleichstand bleibt die zuerst gefundene Reihenfolge (T20 vor T19, Triple vor Single).
+        for (const f of FINISHES) if (f.value === restB) consider([a, b, f], setupCost(a) + setupCost(b) + finishCost(f) + 3 * DART);
       }
     }
   }
-  const res = best ? best.darts : null;
-  cache.set(score, res);
-  return res;
+  cache.set(score, best);
+  return best;
 }

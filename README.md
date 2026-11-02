@@ -1,27 +1,74 @@
-# DARTFORGE – das realistische Dartspiel (Unity 6 · URP)
+# DARTFORGE – das realistische Dartspiel
 
-*Schmiede deinen Pfeil. Wirf die 180.*
+*Schmiede deinen Pfeil. Wirf die 180.* · Version 1.1 · Unity 6000.6.2f1 (URP)
 
-Ein Steeltip-Dartspiel mit echter Flugphysik, einem nach Turniermaßen gebauten Sisal-Board und einem
-**Pfeil-Editor**, in dem du deine eigenen Dartpfeile Teil für Teil zusammenbaust. Das Gewicht, der
-Schwerpunkt und das Flugverhalten jedes Darts werden aus Material und Form berechnet. Aussehen, Farben und
-Schriften kommen von der DARTFORGE-Website (`website/`).
+Ein Steeltip-Dartspiel mit echter Flugphysik, einem Board nach Turniermaßen und einem **Pfeil-Editor**, in dem du
+deine eigenen Darts baust. Alles (Board, Darts, Raum, Texturen, Sounds) wird beim Start im Code erzeugt.
 
-Alles wird beim Start prozedural erzeugt: Board, Drahtspinne, Zahlen, Darts, Flights, Raum, Texturen und
-sogar die Geräusche. Es werden keine externen Modelle, Texturen oder Audiodateien benötigt.
+## In 4 Schritten spielen
 
-## Als Desktop-Spiel starten (Doppelklick, ohne Unity)
+1. **Herunterladen:** oben auf dieser Seite den grünen Button **Code → Download ZIP** klicken.
+2. **Nach `C:\` entpacken:** Rechtsklick auf die ZIP-Datei → *Alle extrahieren…* → als Ziel nur **`C:\`**
+   eintippen → *Extrahieren*. Den neuen Ordner auf `C:` in **`DARTFORGE`** umbenennen.
+   In `C:\DARTFORGE` liegen dann direkt `Assets`, `Packages` und `ProjectSettings`.
+   *Wichtig: kurzer Pfad! In `Downloads\…\…` gibt es Fehler (siehe [Probleme](#wichtig-kurzer-projektpfad-windows)).*
+3. **Unity Hub:** *Add → Add project from disk →* `C:\DARTFORGE` → öffnen. Das erste Laden dauert ein paar Minuten.
+4. Unity fragt **„Soll DARTFORGE jetzt als richtiges Desktop-Spiel gebaut werden?“** → **Jetzt bauen**.
+   Danach liegt **DARTFORGE** auf dem Desktop: Doppelklick, und das Spiel startet ohne Unity.
 
-1. Projekt einmal mit **Unity 6000.6.2f1** öffnen (die im Projekt eingestellte Version).
-2. Unity fragt beim ersten Öffnen: **„Soll DARTFORGE jetzt als richtiges Desktop-Spiel gebaut werden?“** →
-   **Jetzt bauen**. (Später jederzeit über das Menü **DARTFORGE → Desktop-Spiel bauen**.)
-3. Warten, bis der Build fertig ist. Beim ersten Mal dauert das ein paar Minuten, weil Unity die Shader kompiliert.
-4. Fertig: Auf dem Desktop liegt jetzt **DARTFORGE**. Doppelklick, und das Spiel startet im Vollbild, ganz ohne Unity.
+Neue Version? Siehe [Updates holen](#updates-holen-ganz-einfach) – Unity bietet danach selbst an, das
+Desktop-Spiel zu aktualisieren.
 
-Der Build landet in `Builds/DARTFORGE/` im Projektordner (wird nicht ins Repository übernommen). Er enthält nur
-die Dart-Szene, nutzt das Mono-Backend (keine Zusatzmodule nötig) und bekommt das DARTFORGE-Logo als Symbol.
-Nach Änderungen am Spiel einfach noch einmal **DARTFORGE → Desktop-Spiel bauen** klicken, die Verknüpfung bleibt.
-Weitere Menüpunkte: **Desktop-Spiel starten** und **Build-Ordner öffnen**.
+## Was liegt wo?
+
+| Ordner | Inhalt |
+| --- | --- |
+| `Assets/DartGame/` | **das Spiel** (Code, Szene, Schriften, Tests) |
+| `website/` | die DARTFORGE-Website (Vite + React + three.js) |
+| `README.md`, `CLAUDE.md` | diese Anleitung und Notizen für die Weiterarbeit mit Claude |
+| alles andere in `Assets/` (`Art`, `Audio`, `Scenes`, `Scripts` …) | Reste des ursprünglichen Unity-Multiplayer-Templates, vom Spiel nicht benutzt |
+
+## Desktop-Spiel im Detail
+
+Menü **DARTFORGE → Desktop-Spiel bauen** (oder die Frage beim Öffnen). Später jederzeit wieder, die Verknüpfung
+auf dem Desktop bleibt gleich.
+
+Der Build landet in einem festen Ordner außerhalb des Projekts (Windows: `%LOCALAPPDATA%\DARTFORGE\Spiel`).
+Die Verknüpfung auf dem Desktop funktioniert deshalb auch dann weiter, wenn du den Projektordner durch einen neuen
+Download ersetzt. Der Build enthält nur die Dart-Szene, nutzt das Mono-Backend (keine Zusatzmodule nötig) und bekommt
+das DARTFORGE-Logo als Symbol. Weitere Menüpunkte: **Desktop-Spiel starten**, **Build-Ordner öffnen** und
+**Neue Version holen (Anleitung)**.
+
+## Updates holen (ganz einfach)
+
+Am bequemsten mit [GitHub Desktop](https://desktop.github.com/):
+
+1. **Einmalig:** GitHub Desktop installieren, anmelden, *File → Clone repository → My-project-1*, als
+   *Local path* **`C:\DARTFORGE`** eintragen → *Clone*. Den Ordner im Unity Hub mit *Add → Add project from disk*
+   hinzufügen.
+2. **Bei jedem Update:** In GitHub Desktop *Fetch origin* und dann *Pull origin* klicken.
+3. Projekt in Unity öffnen. Unity merkt, dass sich das Spiel geändert hat, und fragt:
+   **„Soll das Desktop-Spiel jetzt auf den neuen Stand gebracht werden?“** → *Jetzt aktualisieren*. Fertig, das
+   Desktop-Symbol startet ab dann die neue Version.
+
+Ohne GitHub Desktop geht es auch: auf GitHub *Code → Download ZIP*, entpacken, alten Ordner ersetzen, in Unity
+öffnen. Die Frage nach dem Aktualisieren kommt genauso. Die aktuelle Version steht oben rechts im Hauptmenü
+(„Spielbereit · V1.1“) und in den Einstellungen.
+
+## Wichtig: kurzer Projektpfad (Windows)
+
+Das Projekt enthält Unity-Pakete mit sehr tief verschachtelten Ordnern (Entities, Collections aus dem
+ursprünglichen Template). Windows erlaubt normalerweise nur 260 Zeichen pro Pfad. Liegt das Projekt in einem langen
+Pfad – zum Beispiel ein entpacktes ZIP in `Downloads\My-project-1-claude-…\My-project-1-claude-…` –, kann Unity die
+Pakete nicht entpacken. In der Console stehen dann Fehler wie:
+
+- `DirectoryNotFoundException: Could not find a part of the path "…\Library\PackageCache\com.unity.collections…"`
+- `Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.core/…/TraceVirtualOffset.urtshader`
+  (Folgefehler, weil die Pakete unvollständig sind)
+
+**Lösung:** Unity schließen, den Ordner mit `Assets`, `Packages` und `ProjectSettings` an einen kurzen Ort
+verschieben, z. B. `C:\DARTFORGE`, dort den Ordner `Library` löschen (Unity baut ihn neu) und das Projekt im
+Unity Hub über *Add → Add project from disk* neu hinzufügen. Der erste Start dauert dann etwas länger.
 
 ## Im Editor spielen
 
@@ -49,8 +96,9 @@ Fehler in der Geste und das natürliche Handzittern durchschlagen.
 ## Spielmodi
 
 - **501 / 301 / 701** – Straight- oder Double-In, Double-, Master- oder Single-Out, Legs („First to“),
-  Checkout-Vorschläge (z. B. `T20 · T20 · Bull`), Überwerfen, Statistiken (3-Dart-Average, First 9, 180er,
-  Doppelquote, höchstes Finish).
+  Checkout-Vorschläge wie auf einer Profi-Tabelle (z. B. 170 = `T20 · T20 · Bull`, 140 = `T20 · T20 · D10`,
+  110 = `T20 · Bull`; gleiche Logik wie der Checkout-Rechner der Website), Überwerfen, Statistiken
+  (3-Dart-Average, First 9, 180er, Doppelquote, höchstes Finish).
 - **Cricket** – 15–20 und Bull, Punkte auf eigenen geschlossenen Zahlen, Rundenlimit 20, MPR-Statistik.
 - **Around the Clock** – 1 bis 20, dann Bull.
 - **Shanghai** – Runde *n* wird auf die Zahl *n* gespielt (7 oder 20 Runden). Single, Double und Triple derselben
@@ -69,7 +117,11 @@ auf („T20 +60“), eine 180 gibt es mit Fanfare und Applaus, ab 100 Punkten ei
 
 Im Hauptmenü **Pfeil-Editor** öffnen. Die fünf Pfeile der Website (**Torpedo Pro** 22 g, **Stealth** 24 g,
 **Goldfinger** 23 g, **Old School** 20 g, **Ice** 21 g) sind als Vorlagen dabei; ihre Barrels sind so berechnet,
-dass das Gewicht genau stimmt. Schon gebaute Darts bleiben erhalten. Der Dart dreht sich in einem Fotostudio; mit gedrückter linker
+dass das Gewicht genau stimmt. Dazu kommen neun Pfeile **im Stil bekannter Profis** – die Namen sind bewusst
+abgewandelt, es sind weder die echten Spieler noch ihre offiziellen Darts: *Luke Lidler* (23 g, schwarz/gold),
+*Mike van Gerben* (23 g, grün), *Phil Tayler* (26 g, silberne Ringe), *Gerwin Preis* (23 g, eisblau),
+*Peter Rite* (22 g, bunt), *Luke Humfrey* (24 g, titan/blau), *Mike Smyth* (23 g, rot), *Fallon Shamrock* (20 g, pink)
+und *Ray van Barnfeld* (23 g, orange). Schon gebaute Darts bleiben erhalten. Der Dart dreht sich in einem Fotostudio; mit gedrückter linker
 Maustaste drehst du die Ansicht, mit dem Mausrad zoomst du.
 
 - **Barrel:** Material (Tungsten 97/95/90/80 %, Nickel-Silber, Messing), Form (gerade, Torpedo, Bombe, Tropfen,
@@ -139,7 +191,7 @@ unabhängig.
 ## Hinweise
 
 - Getestet wurde die Logik (Wertung, Regeln inkl. Shanghai und Bob's 27, Checkouts, Physik, Gewichte der
-  Website-Pfeile, Mesh-Orientierung, Texturen, Klangsynthese) mit 42 automatischen Tests. Ein Durchlauf im
+  Website- und Profi-Pfeile, Mesh-Orientierung, Texturen, Klangsynthese) mit 44 automatischen Tests. Ein Durchlauf im
   Unity-Editor selbst war in der Entwicklungsumgebung nicht möglich – falls beim ersten Öffnen oder beim Build
   etwas auffällt, bitte die Konsole prüfen.
 - Das Spiel heißt jetzt im ganzen Projekt **DARTFORGE** (Produktname, Fenstertitel, Menü). Weil Unity den

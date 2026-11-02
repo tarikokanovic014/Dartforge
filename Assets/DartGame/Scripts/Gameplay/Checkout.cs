@@ -70,7 +70,7 @@ namespace DartGame
             foreach (var f in segs)
             {
                 if (f.Score != remaining || !IsValidFinish(f, mode)) continue;
-                float c = FinishCost(f, mode) + 1f;
+                float c = FinishCost(f, mode) + DartCost;
                 if (c < bestCost) { bestCost = c; best = new List<HitResult> { f }; }
             }
 
@@ -83,7 +83,7 @@ namespace DartGame
                     foreach (var f in segs)
                     {
                         if (f.Score != rest || !IsValidFinish(f, mode)) continue;
-                        float c = SetupCost(a) + FinishCost(f, mode) + 2f;
+                        float c = SetupCost(a) + FinishCost(f, mode) + 2f * DartCost;
                         if (c < bestCost) { bestCost = c; best = new List<HitResult> { a, f }; }
                     }
                 }
@@ -102,7 +102,9 @@ namespace DartGame
                         foreach (var f in segs)
                         {
                             if (f.Score != restB || !IsValidFinish(f, mode)) continue;
-                            float c = SetupCost(a) + SetupCost(b) * 1.05f + FinishCost(f, mode) + 3f;
+                            // Symmetric cost: of two equal routes the loop keeps the first one, so the bigger treble
+                            // (T20 before T19 ...) and trebles before singles come first, like on a checkout chart.
+                            float c = SetupCost(a) + SetupCost(b) + FinishCost(f, mode) + 3f * DartCost;
                             if (c < bestCost) { bestCost = c; best = new List<HitResult> { a, b, f }; }
                         }
                     }
@@ -125,13 +127,20 @@ namespace DartGame
             return sb.ToString();
         }
 
+        /// <summary>Extra cost per dart: a two-dart finish (T20 Bull) beats a three-dart one (T20 18 D16).</summary>
+        const float DartCost = 1.5f;
+
         static float SetupCost(HitResult h)
         {
             if (h.Number == 25) return h.Multiplier == 2 ? 3.2f : 2.4f;
             switch (h.Multiplier)
             {
                 case 1: return 0.2f + (IsPopular(h.Number) ? 0f : 0.05f);
-                case 3: return 1.1f + (IsPopular(h.Number) ? 0f : 0.2f);
+                case 3:
+                    // Professionals set up with the big trebles, the T20 first (140 = T20 T20 D10).
+                    if (h.Number == 20) return 1.0f;
+                    if (h.Number == 19) return 1.05f;
+                    return IsPopular(h.Number) ? 1.1f : 1.4f;
                 default: return 2.2f; // doubles as setup darts are wasteful
             }
         }
@@ -151,10 +160,10 @@ namespace DartGame
             {
                 case 20:
                 case 16: return 1.0f;
+                case 10: return 1.05f;
                 case 8:
                 case 18:
-                case 12:
-                case 10: return 1.15f;
+                case 12: return 1.15f;
                 case 4:
                 case 14:
                 case 6: return 1.3f;

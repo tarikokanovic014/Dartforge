@@ -30,7 +30,7 @@ namespace DartGame
         Texture2D m_ChalkLeftTex, m_ChalkRightTex;
         Task<TextureData[]> m_ChalkTask;
 
-        Material m_Plaster, m_Ceiling, m_Wood, m_Walnut, m_Aluminium, m_BlackMetal, m_Mat;
+        Material m_Plaster, m_Ceiling, m_Wood, m_Walnut, m_CabinetWood, m_Felt, m_Aluminium, m_BlackMetal, m_Mat;
 
         public void Build()
         {
@@ -49,13 +49,18 @@ namespace DartGame
 
         void CreateMaterials()
         {
-            MaterialTextures.Plaster(512, new Color(0.2f, 0.27f, 0.25f), 11, out var plasterAlb, out var plasterN);
+            // Dark charcoal walls like the DARTFORGE website (the old green plaster made the room look muddy).
+            MaterialTextures.Plaster(512, new Color(0.1f, 0.1f, 0.108f), 11, out var plasterAlb, out var plasterN);
             m_Plaster = MaterialFactory.Lit("Wall", Color.white, 0f, 0.12f, TextureFactory.Create(plasterAlb, "Plaster"), TextureFactory.Create(plasterN, "Plaster_N"), 0.7f);
             MaterialTextures.Plaster(256, new Color(0.13f, 0.13f, 0.13f), 12, out var ceilAlb, out var ceilN);
             m_Ceiling = MaterialFactory.Lit("Ceiling", Color.white, 0f, 0.05f, TextureFactory.Create(ceilAlb, "Ceiling"), TextureFactory.Create(ceilN, "Ceiling_N"), 0.5f);
             MaterialTextures.WoodFloor(1024, 21, out var woodAlb, out var woodN);
             m_Wood = MaterialFactory.Lit("Floor", Color.white, 0f, 0.42f, TextureFactory.Create(woodAlb, "Floor"), TextureFactory.Create(woodN, "Floor_N"), 0.8f);
-            m_Walnut = MaterialFactory.Lit("Walnut", Color.white, 0f, 0.5f, TextureFactory.Create(MaterialTextures.Walnut(512, 5), "Walnut"));
+            var walnutTex = TextureFactory.Create(MaterialTextures.Walnut(512, 5), "Walnut");
+            m_Walnut = MaterialFactory.Lit("Walnut", Color.white, 0f, 0.5f, walnutTex);
+            // Cabinet in black stained wood with a black felt back panel: calm, the board is the star.
+            m_CabinetWood = MaterialFactory.Lit("Cabinet Wood", new Color(0.2f, 0.19f, 0.185f), 0f, 0.42f, walnutTex);
+            m_Felt = MaterialFactory.Lit("Cabinet Felt", new Color(0.022f, 0.022f, 0.024f), 0f, 0.05f);
             m_Aluminium = MaterialFactory.Lit("Aluminium", new Color(0.8f, 0.8f, 0.82f), 1f, 0.55f, null, DartTextures.Machined, 0.4f);
             m_BlackMetal = MaterialFactory.Lit("Black Metal", new Color(0.04f, 0.04f, 0.045f), 0.7f, 0.45f);
             m_Mat = MaterialFactory.Lit("Dart Mat", Color.white, 0f, 0.18f, TextureFactory.Create(MaterialTextures.DartMat(512, 2560, 33), "DartMat", true, TextureWrapMode.Clamp));
@@ -131,12 +136,12 @@ namespace DartGame
             float back = CabinetBackZ;
             float frameDepth = 0.12f;
             float half = CabinetHalf;
-            BoxPart("Back Panel", new Vector3(0f, 0f, back + 0.01f), new Vector3(half * 2f, half * 2f, 0.02f), m_Walnut, 1.6f, true, cab);
+            BoxPart("Back Panel", new Vector3(0f, 0f, back + 0.01f), new Vector3(half * 2f, half * 2f, 0.02f), m_Felt, 1.6f, true, cab);
             float fz = back + 0.02f - frameDepth * 0.5f;
-            BoxPart("Frame Top", new Vector3(0f, half + 0.015f, fz), new Vector3(half * 2f + 0.06f, 0.03f, frameDepth), m_Walnut, 1.6f, true, cab);
-            BoxPart("Frame Bottom", new Vector3(0f, -half - 0.015f, fz), new Vector3(half * 2f + 0.06f, 0.03f, frameDepth), m_Walnut, 1.6f, true, cab);
-            BoxPart("Frame Left", new Vector3(-half - 0.015f, 0f, fz), new Vector3(0.03f, half * 2f, frameDepth), m_Walnut, 1.6f, true, cab);
-            BoxPart("Frame Right", new Vector3(half + 0.015f, 0f, fz), new Vector3(0.03f, half * 2f, frameDepth), m_Walnut, 1.6f, true, cab);
+            BoxPart("Frame Top", new Vector3(0f, half + 0.015f, fz), new Vector3(half * 2f + 0.06f, 0.03f, frameDepth), m_CabinetWood, 1.6f, true, cab);
+            BoxPart("Frame Bottom", new Vector3(0f, -half - 0.015f, fz), new Vector3(half * 2f + 0.06f, 0.03f, frameDepth), m_CabinetWood, 1.6f, true, cab);
+            BoxPart("Frame Left", new Vector3(-half - 0.015f, 0f, fz), new Vector3(0.03f, half * 2f, frameDepth), m_CabinetWood, 1.6f, true, cab);
+            BoxPart("Frame Right", new Vector3(half + 0.015f, 0f, fz), new Vector3(0.03f, half * 2f, frameDepth), m_CabinetWood, 1.6f, true, cab);
 
             m_ChalkLeftTex = TextureFactory.Create(MaterialTextures.Chalkboard(512, 1024, new[] { "DART", "FORGE" }, 1), "Chalk_L", true, TextureWrapMode.Clamp);
             m_ChalkRightTex = TextureFactory.Create(MaterialTextures.Chalkboard(512, 1024, new[] { "GAME ON" }, 2), "Chalk_R", true, TextureWrapMode.Clamp);
@@ -153,7 +158,7 @@ namespace DartGame
                 hinge.localPosition = new Vector3(side * (half + 0.03f), 0f, hingeZ);
                 hinge.localRotation = Quaternion.AngleAxis(side < 0 ? 116f : -116f, Vector3.up);
                 // Door slab extends from the hinge towards the centre (closed position).
-                BoxPart("Slab", new Vector3(-side * doorW * 0.5f, 0f, -0.011f), new Vector3(doorW, doorH, 0.022f), m_Walnut, 1.6f, false, hinge);
+                BoxPart("Slab", new Vector3(-side * doorW * 0.5f, 0f, -0.011f), new Vector3(doorW, doorH, 0.022f), m_CabinetWood, 1.6f, false, hinge);
                 // Chalkboard on the inside of the door (faces +Z when closed).
                 var quad = new MeshData();
                 MeshBuilders.Quad(quad, Vector3.zero, Quaternion.AngleAxis(180f, Vector3.up), doorW - 0.07f, doorH - 0.1f);
@@ -199,7 +204,8 @@ namespace DartGame
             lightGo.transform.SetPositionAndRotation(lampPos + (target - lampPos).normalized * 0.12f, Quaternion.LookRotation(target - lampPos));
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Spot;
-            light.color = Mathf.CorrelatedColorTemperatureToRGB(4300f);
+            // Neutral white like a tournament light (the warm 4300 K made the board look orange).
+            light.color = Mathf.CorrelatedColorTemperatureToRGB(5200f);
             light.intensity = 5f;
             light.range = 5f;
             light.spotAngle = 72f;
@@ -288,8 +294,8 @@ namespace DartGame
                 lightGo.transform.localPosition = new Vector3(0f, -0.02f, 0f);
                 var light = lightGo.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.color = Mathf.CorrelatedColorTemperatureToRGB(2600f);
-                light.intensity = 1.3f;
+                light.color = Mathf.CorrelatedColorTemperatureToRGB(3000f);
+                light.intensity = 1.0f;
                 light.range = 4.5f;
                 light.shadows = LightShadows.None;
                 m_RoomLights.Add(light);
@@ -330,9 +336,11 @@ namespace DartGame
             lightGo.transform.localPosition = new Vector3(0f, 0f, -0.25f);
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Point;
+            // Only a soft red glow on the side wall. With a bigger range the red reached the board and coloured
+            // the whole cabinet.
             light.color = new Color(1f, 0.23f, 0.23f);
-            light.intensity = 1.1f;
-            light.range = 2.6f;
+            light.intensity = 0.45f;
+            light.range = 1.3f;
             light.shadows = LightShadows.None;
             m_RoomLights.Add(light);
         }
@@ -448,9 +456,9 @@ namespace DartGame
         public static void SetupAmbient()
         {
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.11f, 0.105f, 0.1f);
-            RenderSettings.ambientEquatorColor = new Color(0.075f, 0.065f, 0.058f);
-            RenderSettings.ambientGroundColor = new Color(0.04f, 0.034f, 0.028f);
+            RenderSettings.ambientSkyColor = new Color(0.1f, 0.1f, 0.105f);
+            RenderSettings.ambientEquatorColor = new Color(0.068f, 0.066f, 0.066f);
+            RenderSettings.ambientGroundColor = new Color(0.035f, 0.033f, 0.032f);
             RenderSettings.reflectionIntensity = 0.6f;
             RenderSettings.fog = false;
         }

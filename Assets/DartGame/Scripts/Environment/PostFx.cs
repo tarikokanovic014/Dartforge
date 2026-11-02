@@ -35,11 +35,11 @@ namespace DartGame
 
             m_Color = profile.Add<ColorAdjustments>(true);
             m_Color.postExposure.Override(0.45f);
-            m_Color.contrast.Override(10f);
-            m_Color.saturation.Override(6f);
+            m_Color.contrast.Override(8f);
+            m_Color.saturation.Override(3f);
 
             var white = profile.Add<WhiteBalance>(true);
-            white.temperature.Override(4f);
+            white.temperature.Override(0f);
 
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.3f);

@@ -15,6 +15,18 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
 - **Stand 01.11.2026 (später):** Tarik hat gesagt „passe alles an die Website an“ und will das Spiel per
   Doppelklick vom Desktop starten. Umgesetzt: DARTFORGE-Branding im Spiel, Shanghai + Bob's 27,
   Website-Presets, Ein-Klick-Desktop-Build (`Editor/DesktopBuild.cs`), Website-Texte auf „spielbereit“.
+- **Version 1.1 (01.11.2026, abends):** Tarik fand Setup-Menü und Spielansicht hässlich (Screenshots) und hat einen
+  Website-Fehler gemeldet. Umgesetzt: UI überarbeitet (Setup/Einstellungen/Ergebnis als ganze Seiten, deckende
+  Farben, dunkles Control-Theme), roter Farbstich weg (Neon-Licht reichte bis zum Board), dunkler Schrank,
+  Kreide-Text passt immer, kleinere Score-Pops, neun Profi-Pfeile mit abgewandelten Namen, einfacheres Updaten,
+  Checkout-Marker der Website repariert und Checkout-Logik Website = Spiel.
+- **Bei jeder Änderung am Spiel `GameVersion.Current` erhöhen** (`Scripts/Core/GameVersion.cs`). Die Version steht im
+  Menü, und der Desktop-Build merkt sich Version + Hash (siehe unten).
+- **Pfadlänge (02.11.2026):** Tarik hat einmal das Branch-ZIP nach `Downloads\My-project-1-claude-…\My-project-1-claude-…`
+  entpackt → `DirectoryNotFoundException … Library\PackageCache\com.unity.collections/entities` und als Folgefehler
+  `Host type is not matching any asset type … TraceVirtualOffset.urtshader`. Ursache ist das 260-Zeichen-Limit von
+  Windows (die Template-Pakete Entities/Collections sind tief verschachtelt), nicht unser Code. Lösung: Projekt nach
+  `C:\DARTFORGE` o. ä. verschieben, `Library` löschen, im Hub neu hinzufügen (steht auch in der README).
 - Sein lokaler Ordner ist `Documents/My-project-1-main`, ein **ZIP-Download** von `main`, also kein Git-Klon.
   Neue Commits/PRs kommen dort nicht automatisch an. Wenn das nervt: ihm vorschlagen, das Repo einmal
   richtig zu klonen (z. B. mit GitHub Desktop) und danach nur noch „Pull“ zu drücken.
@@ -31,9 +43,16 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
 - Die UI ist im Website-Design (`UIKit.cs`: Farben + `Fonts` mit Anton/Space Grotesk/JetBrains Mono aus
   `Resources/DartGame/Fonts/`; die TTFs sind per `.gitattributes` bewusst **nicht** in LFS, damit sie im
   GitHub-ZIP landen). Hauptmenü im Hero-Stil, Ladebildschirm mit Zähler 000 → 180, Score-Pops am Pfeil.
-- **Desktop-Spiel:** Menü **DARTFORGE → Desktop-Spiel bauen** (beim ersten Öffnen fragt Unity automatisch).
-  Baut nur die Dart-Szene mit Mono nach `Builds/DARTFORGE/`, setzt ein generiertes Logo-Icon, überspringt den
-  Addressables-Build des Templates (per Reflection) und legt per PowerShell eine Verknüpfung auf den Desktop.
+- **Desktop-Spiel:** Menü **DARTFORGE → Desktop-Spiel bauen**. Baut nur die Dart-Szene mit Mono nach
+  `%LOCALAPPDATA%\DARTFORGE\Spiel` (fester Ordner, überlebt neue ZIP-Downloads), setzt ein generiertes Logo-Icon,
+  überspringt den Addressables-Build des Templates (per Reflection), legt per PowerShell eine Desktop-Verknüpfung an
+  und schreibt `build-info.txt` (Version + MD5 über `.cs/.tss/.ttf/.asmdef` von `Assets/DartGame`). Beim Öffnen des
+  Projekts fragt Unity automatisch: erster Build (einmal pro Version) bzw. „Desktop-Spiel aktualisieren?“, wenn
+  sich der Hash geändert hat. Updates holt Tarik am besten mit GitHub Desktop (Menü „Neue Version holen“).
+- **UI-Details:** `DartPanelSettings.asset` hat `forceGammaRendering: 1`, damit Transparenz wie im Browser aussieht
+  (im Linear-Farbraum wirkten Panels durchsichtig/grau). Flächen trotzdem deckend (`UIKit.Card`, `UIKit.Tint`).
+  Dropdowns/Textfelder/Slider/Toggles/Scrollbars sind in `Resources/DartGame/DartTheme.tss` dunkel gestylt.
+  Setup, Einstellungen und Ergebnis sind ganze Seiten (`GameUI.Page`), Auswahlen als `UIKit.Segmented`/`Stepper`.
 - Produktname ist jetzt `DARTFORGE`, Firma `Tarik` (ProjectSettings). `DartLibrary` übernimmt alte Darts einmalig
   aus dem früheren Speicherordner `DefaultCompany/My project (1)`.
 
@@ -63,11 +82,15 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
 | --- | --- | --- |
 | Spielmodi | 501 (+301), Cricket, Around the Clock, Shanghai, Bob's 27, Training | alle vorhanden (+701) |
 | Mitspieler | Roadmap Phase 4: „Gegen Freunde – lokal und online“ | lokal bis 4 Spieler + CPU, **kein Online** (Phase 4 = „jetzt“) |
-| Pfeil-Editor | 5 Materialien, 3 Barrel-Formen, 3 Grips, Presets (Torpedo Pro, Stealth, Goldfinger, Old School, Ice) | mehr Optionen; die 5 Presets sind Vorlagen (`DartCatalog.CreateWebsitePresets`, Gewichte per Test abgesichert) |
-| Checkout-Hilfe | eigener JS-Rechner (`website/src/lib/score.js`) | `Gameplay/Checkout.cs`. **Das Spiel ist die Referenz** |
+| Pfeil-Editor | 5 Materialien, 3 Barrel-Formen, 3 Grips, Presets (Torpedo Pro, Stealth, Goldfinger, Old School, Ice) + 9 Profi-Stil-Pfeile | mehr Optionen; Website-Presets und Profi-Pfeile sind Vorlagen (`DartCatalog.CreateWebsitePresets` / `CreateProPresets`, Gewichte per Test abgesichert) |
+| Checkout-Hilfe | `website/src/lib/score.js` | `Gameplay/Checkout.cs`. **Gleiche Kostenfunktion**, für 2–170 identische Wege (bei Änderungen beide anpassen und vergleichen) |
 
-Website-Status: Pill „Spielbereit · v1.0“, Roadmap mit `done`-Flag pro Phase (`ROADMAP` in `website/src/App.jsx`),
-Phasen 1–3 fertig, Phase 4 „jetzt“.
+Profi-Pfeile: Namen **immer abgewandelt** lassen (Tariks Wunsch, keine echten Namen): Luke Lidler, Mike van Gerben,
+Phil Tayler, Gerwin Preis, Peter Rite, Luke Humfrey, Mike Smyth, Fallon Shamrock, Ray van Barnfeld.
+
+Website-Status: Pill „Spielbereit · v1.1“, Roadmap mit `done`-Flag pro Phase (`ROADMAP` in `website/src/App.jsx`),
+Phasen 1–3 fertig, Phase 4 „jetzt“. Checkout-Marker: Position und GSAP-Animation liegen auf getrennten `<g>`
+(`Dartboard.jsx`), sonst bleiben die Marker nach einem Wechsel des Restes an der alten Stelle stehen.
 
 ## Repo-Hinweise
 
