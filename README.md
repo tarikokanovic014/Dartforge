@@ -39,6 +39,21 @@ Ohne GitHub Desktop geht es auch: auf GitHub *Code → Download ZIP*, entpacken,
 öffnen. Die Frage nach dem Aktualisieren kommt genauso. Die aktuelle Version steht oben rechts im Hauptmenü
 („Spielbereit · V1.1“) und in den Einstellungen.
 
+## Wichtig: kurzer Projektpfad (Windows)
+
+Das Projekt enthält Unity-Pakete mit sehr tief verschachtelten Ordnern (Entities, Collections aus dem
+ursprünglichen Template). Windows erlaubt normalerweise nur 260 Zeichen pro Pfad. Liegt das Projekt in einem langen
+Pfad – zum Beispiel ein entpacktes ZIP in `Downloads\My-project-1-claude-…\My-project-1-claude-…` –, kann Unity die
+Pakete nicht entpacken. In der Console stehen dann Fehler wie:
+
+- `DirectoryNotFoundException: Could not find a part of the path "…\Library\PackageCache\com.unity.collections…"`
+- `Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.core/…/TraceVirtualOffset.urtshader`
+  (Folgefehler, weil die Pakete unvollständig sind)
+
+**Lösung:** Unity schließen, den Ordner mit `Assets`, `Packages` und `ProjectSettings` an einen kurzen Ort
+verschieben, z. B. `C:\DARTFORGE`, dort den Ordner `Library` löschen (Unity baut ihn neu) und das Projekt im
+Unity Hub über *Add → Add project from disk* neu hinzufügen. Der erste Start dauert dann etwas länger.
+
 ## Im Editor spielen
 
 1. Beim ersten Öffnen wird die Szene `Assets/DartGame/Scenes/DartGame.unity` automatisch geladen.

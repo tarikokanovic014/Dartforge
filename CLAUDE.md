@@ -22,6 +22,11 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
   Checkout-Marker der Website repariert und Checkout-Logik Website = Spiel.
 - **Bei jeder Änderung am Spiel `GameVersion.Current` erhöhen** (`Scripts/Core/GameVersion.cs`). Die Version steht im
   Menü, und der Desktop-Build merkt sich Version + Hash (siehe unten).
+- **Pfadlänge (02.11.2026):** Tarik hat einmal das Branch-ZIP nach `Downloads\My-project-1-claude-…\My-project-1-claude-…`
+  entpackt → `DirectoryNotFoundException … Library\PackageCache\com.unity.collections/entities` und als Folgefehler
+  `Host type is not matching any asset type … TraceVirtualOffset.urtshader`. Ursache ist das 260-Zeichen-Limit von
+  Windows (die Template-Pakete Entities/Collections sind tief verschachtelt), nicht unser Code. Lösung: Projekt nach
+  `C:\DARTFORGE` o. ä. verschieben, `Library` löschen, im Hub neu hinzufügen (steht auch in der README).
 - Sein lokaler Ordner ist `Documents/My-project-1-main`, ein **ZIP-Download** von `main`, also kein Git-Klon.
   Neue Commits/PRs kommen dort nicht automatisch an. Wenn das nervt: ihm vorschlagen, das Repo einmal
   richtig zu klonen (z. B. mit GitHub Desktop) und danach nur noch „Pull“ zu drücken.
