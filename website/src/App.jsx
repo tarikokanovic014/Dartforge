@@ -329,7 +329,7 @@ export default function App() {
                 <span>{soundOn ? 'Sound an' : 'Sound aus'}</span>
               </button>
               <span className="pill">
-                <i /> Spielbereit · v1.1
+                <i /> Spielbereit · v1.2
               </span>
             </div>
           </nav>
@@ -478,7 +478,7 @@ export default function App() {
               <div className="section-head fade-up">
                 <span className="kicker">03 · Checkout-Rechner</span>
                 <h2>Wie komm ich raus?</h2>
-                <p className="muted">Stell deinen Rest ein. Der Rechner zeigt dir den Weg und markiert die Felder auf der Scheibe. Genau so soll die Checkout-Hilfe im Spiel funktionieren.</p>
+                <p className="muted">Stell deinen Rest ein. Der Rechner zeigt dir den Weg und markiert die Felder auf der Scheibe. Genau so funktioniert auch die Checkout-Hilfe im Spiel.</p>
               </div>
               <div className="fade-up">
                 <Checkout />

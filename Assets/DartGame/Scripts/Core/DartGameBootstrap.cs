@@ -187,6 +187,7 @@ namespace DartGame
         {
             if (!m_Ready) return;
             var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.f12Key.wasPressedThisFrame) TakeScreenshot();
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
                 if (m_Match.InMatch && m_Match.Game != null && !m_Match.Game.IsFinished)
@@ -197,6 +198,27 @@ namespace DartGame
                     m_Ui.ShowMainMenu();
                     m_Rig.SetMode(CameraMode.Menu, 1.5f);
                 }
+            }
+        }
+
+        /// <summary>F12: saves a screenshot to Pictures/DARTFORGE (handy for showing the game, e.g. on GitHub).</summary>
+        void TakeScreenshot()
+        {
+            try
+            {
+                string pictures = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyPictures);
+                if (string.IsNullOrEmpty(pictures)) pictures = Application.persistentDataPath;
+                string folder = System.IO.Path.Combine(pictures, "DARTFORGE");
+                System.IO.Directory.CreateDirectory(folder);
+                string file = System.IO.Path.Combine(folder, "DARTFORGE_" + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + ".png");
+                ScreenCapture.CaptureScreenshot(file);
+                AudioManager.Ui(Sfx.Click, 0.8f);
+                m_Ui.Message("Screenshot", UIKit.Cream, 1.4f, "GESPEICHERT IN BILDER / DARTFORGE");
+                Debug.Log("DARTFORGE: Screenshot gespeichert: " + file);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("DARTFORGE: Screenshot fehlgeschlagen: " + e.Message);
             }
         }
 
