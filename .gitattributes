@@ -172,3 +172,5 @@ LightingData.asset     binary
 
 # DARTFORGE fonts are stored as normal files (not LFS) so they are included in GitHub ZIP downloads.
 Assets/DartGame/Resources/DartGame/Fonts/*.ttf -filter -diff -merge binary
+# Images of the GitHub page are normal files (not LFS) so GitHub and ZIP downloads always contain them.
+docs/images/* -filter -diff -merge binary

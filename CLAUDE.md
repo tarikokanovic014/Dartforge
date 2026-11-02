@@ -1,4 +1,4 @@
-# CLAUDE.md – Tariks Unity-Dartspiel (Arbeitstitel „DARTFORGE“)
+# CLAUDE.md – DARTFORGE, Tariks Unity-Dartspiel
 
 Diese Datei ist die Übergabe aus einem längeren Claude-Chat (31.10.–01.11.2026), in dem die Website zum
 Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spiel selbst ausführlich).
@@ -20,16 +20,24 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
   Farben, dunkles Control-Theme), roter Farbstich weg (Neon-Licht reichte bis zum Board), dunkler Schrank,
   Kreide-Text passt immer, kleinere Score-Pops, neun Profi-Pfeile mit abgewandelten Namen, einfacheres Updaten,
   Checkout-Marker der Website repariert und Checkout-Logik Website = Spiel.
+- **Version 1.2 (02.11.2026):** Tarik wollte GitHub „clean“, alles DARTFORGE nennen und Bilder. Umgesetzt: das
+  ungenutzte Unity-Multiplayer-FPS-Template komplett entfernt (Assets, 14 Pakete wie Entities/Netcode/Addressables,
+  NetCode-Settings, Build Profiles, Renderer-Features), Bundle-ID `com.Tarik.DARTFORGE`, README als Projektseite
+  mit Banner und Website-Bildern (`docs/images/`), F12 = Screenshot nach `Bilder\DARTFORGE`.
+  Das Repo soll auf GitHub **DARTFORGE** heißen (Umbenennen macht Tarik selbst unter Settings → General;
+  `DesktopBuild.RepositoryUrl` zeigt schon auf `tarikokanovic014/DARTFORGE`, GitHub leitet alte Links weiter).
+  Echte Spiel-Screenshots gibt es noch nicht: Wenn Tarik welche schickt, nach `docs/images/` legen und in der README
+  bei „Bilder“ einbauen.
 - **Bei jeder Änderung am Spiel `GameVersion.Current` erhöhen** (`Scripts/Core/GameVersion.cs`). Die Version steht im
   Menü, und der Desktop-Build merkt sich Version + Hash (siehe unten).
 - **Pfadlänge (02.11.2026):** Tarik hat einmal das Branch-ZIP nach `Downloads\My-project-1-claude-…\My-project-1-claude-…`
   entpackt → `DirectoryNotFoundException … Library\PackageCache\com.unity.collections/entities` und als Folgefehler
   `Host type is not matching any asset type … TraceVirtualOffset.urtshader`. Ursache ist das 260-Zeichen-Limit von
-  Windows (die Template-Pakete Entities/Collections sind tief verschachtelt), nicht unser Code. Lösung: Projekt nach
+  Windows (die damaligen Template-Pakete Entities/Collections waren tief verschachtelt, seit 1.2 sind sie weg), nicht unser Code. Lösung: Projekt nach
   `C:\DARTFORGE` o. ä. verschieben, `Library` löschen, im Hub neu hinzufügen (steht auch in der README).
-- Sein lokaler Ordner ist `Documents/My-project-1-main`, ein **ZIP-Download** von `main`, also kein Git-Klon.
-  Neue Commits/PRs kommen dort nicht automatisch an. Wenn das nervt: ihm vorschlagen, das Repo einmal
-  richtig zu klonen (z. B. mit GitHub Desktop) und danach nur noch „Pull“ zu drücken.
+- Sein lokaler Ordner war `Documents/My-project-1-main`, ein **ZIP-Download** von `main`, also kein Git-Klon.
+  Neue Commits/PRs kommen dort nicht automatisch an. Empfohlen ist `C:\DARTFORGE`, am besten als Klon mit
+  GitHub Desktop (dann nur noch „Pull“ drücken).
 
 ## Das Spiel (Kurzfassung, Details in README.md)
 
@@ -39,13 +47,15 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
   (6-DoF-Flugsimulation, Aufprall), `Gameplay/` (Regeln X01/Cricket/Rund um die Uhr/Training, Checkout,
   CPU, Wurfsteuerung, Kamera, Werkstatt), `Procedural/`, `Environment/`, `Audio/`, `UI/` (UI Toolkit).
 - Reine Regel-Logik (`GameModes.cs`, `Checkout.cs`, `BoardGeometry.cs`) ist Unity-frei und getestet.
-- Das ursprüngliche Multiplayer-Template (`Assets/Scripts/...`) **nicht anfassen**. Das Dartspiel ist davon unabhängig.
+- Das ursprüngliche Multiplayer-Template ist seit 1.2 **entfernt** (mit Tariks Zustimmung). `Assets/` enthält nur noch
+  `DartGame/` und `Settings/` (URP: `PC_RPAsset`, `PC_Renderer` ohne Renderer-Features, `DefaultVolumeProfile`,
+  Global Settings). Pakete: Input System, URP, Test Framework, uGUI, IDE-Pakete, Module. Neue Pakete nur bei Bedarf.
 - Die UI ist im Website-Design (`UIKit.cs`: Farben + `Fonts` mit Anton/Space Grotesk/JetBrains Mono aus
   `Resources/DartGame/Fonts/`; die TTFs sind per `.gitattributes` bewusst **nicht** in LFS, damit sie im
   GitHub-ZIP landen). Hauptmenü im Hero-Stil, Ladebildschirm mit Zähler 000 → 180, Score-Pops am Pfeil.
 - **Desktop-Spiel:** Menü **DARTFORGE → Desktop-Spiel bauen**. Baut nur die Dart-Szene mit Mono nach
   `%LOCALAPPDATA%\DARTFORGE\Spiel` (fester Ordner, überlebt neue ZIP-Downloads), setzt ein generiertes Logo-Icon,
-  überspringt den Addressables-Build des Templates (per Reflection), legt per PowerShell eine Desktop-Verknüpfung an
+  legt per PowerShell eine Desktop-Verknüpfung an
   und schreibt `build-info.txt` (Version + MD5 über `.cs/.tss/.ttf/.asmdef` von `Assets/DartGame`). Beim Öffnen des
   Projekts fragt Unity automatisch: erster Build (einmal pro Version) bzw. „Desktop-Spiel aktualisieren?“, wenn
   sich der Hash geändert hat. Updates holt Tarik am besten mit GitHub Desktop (Menü „Neue Version holen“).
@@ -88,12 +98,15 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
 Profi-Pfeile: Namen **immer abgewandelt** lassen (Tariks Wunsch, keine echten Namen): Luke Lidler, Mike van Gerben,
 Phil Tayler, Gerwin Preis, Peter Rite, Luke Humfrey, Mike Smyth, Fallon Shamrock, Ray van Barnfeld.
 
-Website-Status: Pill „Spielbereit · v1.1“, Roadmap mit `done`-Flag pro Phase (`ROADMAP` in `website/src/App.jsx`),
+Website-Status: Pill „Spielbereit · v1.2“, Roadmap mit `done`-Flag pro Phase (`ROADMAP` in `website/src/App.jsx`),
 Phasen 1–3 fertig, Phase 4 „jetzt“. Checkout-Marker: Position und GSAP-Animation liegen auf getrennten `<g>`
 (`Dartboard.jsx`), sonst bleiben die Marker nach einem Wechsel des Restes an der alten Stelle stehen.
 
 ## Repo-Hinweise
 
-- `.gitattributes` nutzt Git LFS für Audio/Binärdateien des Templates. Das Dartspiel braucht keine
-  LFS-Dateien, weil alles prozedural ist. Beim Committen nur die eigenen Dateien hinzufügen.
+- `.gitattributes` hat noch die LFS-Regeln aus dem Template (Audio/Bilder/Binärdateien). Das Dartspiel braucht keine
+  LFS-Dateien, weil alles prozedural ist. Schriften und `docs/images/*` sind bewusst davon ausgenommen
+  (`-filter -diff -merge binary`), damit sie im GitHub-ZIP und auf der Projektseite wirklich ankommen.
+- README-Bilder der Website wurden mit Playwright aus `website/dist/index.html` aufgenommen (Chromium mit
+  SwiftShader, `.preloader` abwarten, `.cursor` ausblenden); das Banner ist eine eigene HTML-Seite im Website-Stil.
 - `website/node_modules` und `website/dist` werden nicht committet (`website/.gitignore`).

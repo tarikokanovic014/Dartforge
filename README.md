@@ -1,80 +1,68 @@
-# DARTFORGE – das realistische Dartspiel
+<p align="center">
+  <img src="docs/images/banner.png" alt="DARTFORGE – Schmiede deinen Pfeil. Wirf die 180." width="100%">
+</p>
 
-*Schmiede deinen Pfeil. Wirf die 180.* · Version 1.1 · Unity 6000.6.2f1 (URP)
+<p align="center">
+  <b>Ein realistisches Steel-Tip-Dartspiel mit eigenem Pfeil-Editor – gebaut mit Unity 6.</b><br>
+  Version 1.2 · Unity 6000.6.2f1 (URP) · Windows
+</p>
 
-Ein Steeltip-Dartspiel mit echter Flugphysik, einem Board nach Turniermaßen und einem **Pfeil-Editor**, in dem du
-deine eigenen Darts baust. Alles (Board, Darts, Raum, Texturen, Sounds) wird beim Start im Code erzeugt.
+---
+
+DARTFORGE ist ein Dartspiel mit echter Flugphysik, einem Board nach Turniermaßen und einer Werkstatt, in der du
+deine eigenen Darts baust. Alles – Board, Drahtspinne, Darts, Raum, Texturen und Sounds – wird beim Start im Code
+erzeugt. Am Ende liegt das Spiel als **DARTFORGE** auf deinem Desktop: Doppelklick, und es startet ohne Unity.
+
+## Features
+
+- 🎯 **Echte Wurfphysik** – 6-DoF-Flugsimulation, Luftwiderstand, Flights, Abpraller am Draht, „Robin Hood“
+- 🛠️ **Pfeil-Editor** – Barrel, Spitze, Schaft und Flight selbst bauen, mit echtem Gewicht und Schwerpunkt
+- 🏆 **Sechs Spielmodi** – 501/301/701, Cricket, Around the Clock, Shanghai, Bob's 27, freies Training
+- 🤖 **Bis zu 4 Spieler** – Mensch oder CPU in sechs Stärken (Ø ~28 bis Ø ~100)
+- 🧮 **Checkout-Hilfe** – dieselbe Logik wie der Checkout-Rechner der Website
+- 🖥️ **Desktop-Spiel per Klick** – Unity baut das Spiel und legt eine Verknüpfung auf den Desktop
+
+## Bilder
+
+| | |
+| --- | --- |
+| <img src="docs/images/website-hero.jpg" alt="Startseite der DARTFORGE-Website"> | <img src="docs/images/website-checkout.jpg" alt="Checkout-Rechner mit markierten Feldern"> |
+| **DARTFORGE** – 3D-Board zum Selberwerfen | **Checkout-Rechner** – der Weg wird auf der Scheibe markiert |
+| <img src="docs/images/website-editor.jpg" alt="Pfeil-Editor mit Flugbahn-Vorschau"> | <img src="docs/images/website-modes.jpg" alt="Übersicht der Spielmodi"> |
+| **Pfeil-Editor** – Material, Form und Grip wählen | **Spielmodi** – vom 501 bis zum Doppel-Training |
+
+*Die Bilder stammen von der DARTFORGE-Website. Im Spiel speichert **F12** einen Screenshot nach
+`Bilder\DARTFORGE` – damit kommen hier bald auch Bilder direkt aus dem Spiel dazu.*
 
 ## In 4 Schritten spielen
 
-1. **Herunterladen:** oben auf dieser Seite den grünen Button **Code → Download ZIP** klicken.
+1. **Herunterladen:** oben auf dieser Seite **Code → Download ZIP** klicken.
 2. **Nach `C:\` entpacken:** Rechtsklick auf die ZIP-Datei → *Alle extrahieren…* → als Ziel nur **`C:\`**
-   eintippen → *Extrahieren*. Den neuen Ordner auf `C:` in **`DARTFORGE`** umbenennen.
+   eintippen → *Extrahieren*. Den neuen Ordner (z. B. `DARTFORGE-main`) in **`DARTFORGE`** umbenennen.
    In `C:\DARTFORGE` liegen dann direkt `Assets`, `Packages` und `ProjectSettings`.
-   *Wichtig: kurzer Pfad! In `Downloads\…\…` gibt es Fehler (siehe [Probleme](#wichtig-kurzer-projektpfad-windows)).*
 3. **Unity Hub:** *Add → Add project from disk →* `C:\DARTFORGE` → öffnen. Das erste Laden dauert ein paar Minuten.
 4. Unity fragt **„Soll DARTFORGE jetzt als richtiges Desktop-Spiel gebaut werden?“** → **Jetzt bauen**.
-   Danach liegt **DARTFORGE** auf dem Desktop: Doppelklick, und das Spiel startet ohne Unity.
+   Danach liegt **DARTFORGE** auf dem Desktop.
 
-Neue Version? Siehe [Updates holen](#updates-holen-ganz-einfach) – Unity bietet danach selbst an, das
-Desktop-Spiel zu aktualisieren.
+Im Editor spielen geht auch: Szene `Assets/DartGame/Scenes/DartGame.unity` öffnen (Menü **DARTFORGE → Dart-Szene
+öffnen**) und **Play** drücken.
 
-## Was liegt wo?
-
-| Ordner | Inhalt |
-| --- | --- |
-| `Assets/DartGame/` | **das Spiel** (Code, Szene, Schriften, Tests) |
-| `website/` | die DARTFORGE-Website (Vite + React + three.js) |
-| `README.md`, `CLAUDE.md` | diese Anleitung und Notizen für die Weiterarbeit mit Claude |
-| alles andere in `Assets/` (`Art`, `Audio`, `Scenes`, `Scripts` …) | Reste des ursprünglichen Unity-Multiplayer-Templates, vom Spiel nicht benutzt |
-
-## Desktop-Spiel im Detail
-
-Menü **DARTFORGE → Desktop-Spiel bauen** (oder die Frage beim Öffnen). Später jederzeit wieder, die Verknüpfung
-auf dem Desktop bleibt gleich.
-
-Der Build landet in einem festen Ordner außerhalb des Projekts (Windows: `%LOCALAPPDATA%\DARTFORGE\Spiel`).
-Die Verknüpfung auf dem Desktop funktioniert deshalb auch dann weiter, wenn du den Projektordner durch einen neuen
-Download ersetzt. Der Build enthält nur die Dart-Szene, nutzt das Mono-Backend (keine Zusatzmodule nötig) und bekommt
-das DARTFORGE-Logo als Symbol. Weitere Menüpunkte: **Desktop-Spiel starten**, **Build-Ordner öffnen** und
-**Neue Version holen (Anleitung)**.
-
-## Updates holen (ganz einfach)
+## Updates holen
 
 Am bequemsten mit [GitHub Desktop](https://desktop.github.com/):
 
-1. **Einmalig:** GitHub Desktop installieren, anmelden, *File → Clone repository → My-project-1*, als
-   *Local path* **`C:\DARTFORGE`** eintragen → *Clone*. Den Ordner im Unity Hub mit *Add → Add project from disk*
-   hinzufügen.
-2. **Bei jedem Update:** In GitHub Desktop *Fetch origin* und dann *Pull origin* klicken.
+1. **Einmalig:** GitHub Desktop installieren, anmelden, *File → Clone repository → DARTFORGE*, als
+   *Local path* **`C:\DARTFORGE`** eintragen → *Clone*. Den Ordner im Unity Hub hinzufügen.
+2. **Bei jedem Update:** in GitHub Desktop *Fetch origin* und dann *Pull origin* klicken.
 3. Projekt in Unity öffnen. Unity merkt, dass sich das Spiel geändert hat, und fragt:
-   **„Soll das Desktop-Spiel jetzt auf den neuen Stand gebracht werden?“** → *Jetzt aktualisieren*. Fertig, das
-   Desktop-Symbol startet ab dann die neue Version.
+   **„Soll das Desktop-Spiel jetzt auf den neuen Stand gebracht werden?“** → *Jetzt aktualisieren*.
 
-Ohne GitHub Desktop geht es auch: auf GitHub *Code → Download ZIP*, entpacken, alten Ordner ersetzen, in Unity
-öffnen. Die Frage nach dem Aktualisieren kommt genauso. Die aktuelle Version steht oben rechts im Hauptmenü
-(„Spielbereit · V1.1“) und in den Einstellungen.
+Ohne GitHub Desktop: neues ZIP herunterladen, entpacken und den alten Ordner ersetzen – die Frage kommt genauso.
+Deine gebauten Darts bleiben dabei erhalten. Die aktuelle Version steht im Hauptmenü und in den Einstellungen.
 
-## Wichtig: kurzer Projektpfad (Windows)
-
-Das Projekt enthält Unity-Pakete mit sehr tief verschachtelten Ordnern (Entities, Collections aus dem
-ursprünglichen Template). Windows erlaubt normalerweise nur 260 Zeichen pro Pfad. Liegt das Projekt in einem langen
-Pfad – zum Beispiel ein entpacktes ZIP in `Downloads\My-project-1-claude-…\My-project-1-claude-…` –, kann Unity die
-Pakete nicht entpacken. In der Console stehen dann Fehler wie:
-
-- `DirectoryNotFoundException: Could not find a part of the path "…\Library\PackageCache\com.unity.collections…"`
-- `Host type is not matching any asset type at Path Packages/com.unity.render-pipelines.core/…/TraceVirtualOffset.urtshader`
-  (Folgefehler, weil die Pakete unvollständig sind)
-
-**Lösung:** Unity schließen, den Ordner mit `Assets`, `Packages` und `ProjectSettings` an einen kurzen Ort
-verschieben, z. B. `C:\DARTFORGE`, dort den Ordner `Library` löschen (Unity baut ihn neu) und das Projekt im
-Unity Hub über *Add → Add project from disk* neu hinzufügen. Der erste Start dauert dann etwas länger.
-
-## Im Editor spielen
-
-1. Beim ersten Öffnen wird die Szene `Assets/DartGame/Scenes/DartGame.unity` automatisch geladen.
-   Falls nicht: Menü **DARTFORGE → Dart-Szene öffnen** (oder **DARTFORGE → Im Editor spielen**).
-2. **Play** drücken. Beim Start wird das Sisal-Board „gepresst“ (Ladebildschirm mit Zähler 000 → 180).
+Das Desktop-Spiel liegt in einem festen Ordner (`%LOCALAPPDATA%\DARTFORGE\Spiel`), die Verknüpfung bleibt also
+auch bei neuen Downloads gültig. Im Unity-Menü **DARTFORGE** gibt es außerdem *Desktop-Spiel bauen*,
+*Desktop-Spiel starten*, *Build-Ordner öffnen* und *Neue Version holen (Anleitung)*.
 
 ## Steuerung
 
@@ -82,122 +70,89 @@ Unity Hub über *Add → Add project from disk* neu hinzufügen. Der erste Start
 | --- | --- | --- |
 | Zielen | Maus bewegen | Maus bewegen |
 | Werfen | Linke Taste halten, Maus kurz **zurückziehen** und zügig **nach oben schnippen**, dabei loslassen | Linksklick |
-| Konzentrieren (ruhigere Hand) | Rechte Maustaste halten (lässt nach einigen Sekunden nach) | Rechte Maustaste |
+| Konzentrieren (ruhigere Hand) | Rechte Maustaste halten | Rechte Maustaste |
 | Zoom | Mausrad | Mausrad |
 | Pause | Esc oder „II“ | Esc oder „II“ |
+| Screenshot | F12 | F12 |
 
 Bei der realistischen Steuerung zählt die Geste wie ein echter Wurfarm: Ein zu langsamer Schnipp lässt den Dart
-tiefer einschlagen, ein zu schneller höher, und eine seitliche Bewegung zieht ihn zur Seite. Die Anzeige
-„Wurf“ rechts unten zeigt nach jedem Wurf, wie nah du an deiner idealen Wurfkraft warst. Mit
-„Wurfkraft automatisch kalibrieren“ passt sich das Spiel an dein persönliches Tempo an – entscheidend ist dann,
-wie **gleichmäßig** du wirfst. Die Schwierigkeit (Einsteiger / Fortgeschritten / Profi) bestimmt, wie stark
-Fehler in der Geste und das natürliche Handzittern durchschlagen.
+tiefer einschlagen, ein zu schneller höher, eine seitliche Bewegung zieht ihn zur Seite. Die Anzeige „Wurf“ rechts
+unten zeigt nach jedem Wurf, wie nah du an deiner idealen Wurfkraft warst. Mit „Wurfkraft automatisch kalibrieren“
+passt sich das Spiel an dein Tempo an – entscheidend ist dann, wie **gleichmäßig** du wirfst.
 
 ## Spielmodi
 
-- **501 / 301 / 701** – Straight- oder Double-In, Double-, Master- oder Single-Out, Legs („First to“),
-  Checkout-Vorschläge wie auf einer Profi-Tabelle (z. B. 170 = `T20 · T20 · Bull`, 140 = `T20 · T20 · D10`,
-  110 = `T20 · Bull`; gleiche Logik wie der Checkout-Rechner der Website), Überwerfen, Statistiken
-  (3-Dart-Average, First 9, 180er, Doppelquote, höchstes Finish).
-- **Cricket** – 15–20 und Bull, Punkte auf eigenen geschlossenen Zahlen, Rundenlimit 20, MPR-Statistik.
-- **Around the Clock** – 1 bis 20, dann Bull.
-- **Shanghai** – Runde *n* wird auf die Zahl *n* gespielt (7 oder 20 Runden). Single, Double und Triple derselben
-  Zahl in einer Aufnahme gewinnen sofort („Shanghai!“), sonst gewinnt die höchste Punktzahl.
-- **Bob's 27** – Doppel-Training: Start mit 27 Punkten, dann D1 bis D20 und Bull. Jeder Treffer bringt den
-  Doppelwert, eine Runde ohne Treffer kostet ihn. Bei null oder weniger ist man raus.
-- **Freies Training** – beliebig werfen, Average mitzählen, ideal zum Testen neuer Darts.
+| Modus | Kurz erklärt |
+| --- | --- |
+| **501 / 301 / 701** | Straight- oder Double-In, Double-, Master- oder Single-Out, Legs („First to“), Checkout-Vorschläge (170 = `T20 · T20 · Bull`), Statistiken (Average, First 9, 180er, Doppelquote) |
+| **Cricket** | 15–20 und Bull schließen, Punkte auf eigenen offenen Zahlen, MPR-Statistik |
+| **Around the Clock** | 1 bis 20, dann Bull |
+| **Shanghai** | Runde *n* auf die Zahl *n*; Single + Double + Triple in einer Aufnahme gewinnt sofort |
+| **Bob's 27** | Doppel-Training: Start mit 27, D1 bis D20 und Bull, eine Runde ohne Treffer kostet den Doppelwert |
+| **Freies Training** | beliebig werfen, ideal zum Testen neuer Darts |
 
-Bis zu vier Spieler, jeweils **Mensch oder CPU** (sechs Stärken von „Anfänger, Ø ~28“ bis „Weltklasse, Ø ~100“).
 Die CPU wirft mit derselben Flugphysik und zielt taktisch (Checkout-Wege, Setup-Würfe, Cricket-Strategie).
-Nach jeder Aufnahme geht die Kamera zum Board, die Darts werden gezogen und hinterlassen Einstichlöcher im Sisal.
-Die Kreidetafeln im Dartschrank zeigen den Spielstand. Wie auf der Website springt jede Punktzahl direkt am Pfeil
-auf („T20 +60“), eine 180 gibt es mit Fanfare und Applaus, ab 100 Punkten ein „TON!“.
+Nach jeder Aufnahme werden die Darts gezogen und hinterlassen Einstichlöcher im Sisal. Jede Punktzahl springt direkt
+am Pfeil auf („T20 +60“), eine 180 gibt es mit Fanfare und Applaus.
 
 ## Pfeil-Editor
 
-Im Hauptmenü **Pfeil-Editor** öffnen. Die fünf Pfeile der Website (**Torpedo Pro** 22 g, **Stealth** 24 g,
-**Goldfinger** 23 g, **Old School** 20 g, **Ice** 21 g) sind als Vorlagen dabei; ihre Barrels sind so berechnet,
-dass das Gewicht genau stimmt. Dazu kommen neun Pfeile **im Stil bekannter Profis** – die Namen sind bewusst
-abgewandelt, es sind weder die echten Spieler noch ihre offiziellen Darts: *Luke Lidler* (23 g, schwarz/gold),
-*Mike van Gerben* (23 g, grün), *Phil Tayler* (26 g, silberne Ringe), *Gerwin Preis* (23 g, eisblau),
-*Peter Rite* (22 g, bunt), *Luke Humfrey* (24 g, titan/blau), *Mike Smyth* (23 g, rot), *Fallon Shamrock* (20 g, pink)
-und *Ray van Barnfeld* (23 g, orange). Schon gebaute Darts bleiben erhalten. Der Dart dreht sich in einem Fotostudio; mit gedrückter linker
-Maustaste drehst du die Ansicht, mit dem Mausrad zoomst du.
+Im Hauptmenü **Pfeil-Editor** öffnen. Als Vorlagen dabei:
 
-- **Barrel:** Material (Tungsten 97/95/90/80 %, Nickel-Silber, Messing), Form (gerade, Torpedo, Bombe, Tropfen,
-  tailliert), Länge, Durchmesser, Griffzone (glatt, Ringe, Haifisch, Mikro-Rillen, Rändelung, Ringe + Rändel),
-  Grifftiefe, Beschichtung (Natur, Schwarz PVD, Gold/TiN, Blau, Rot, Grün, Kupfer, Titan, Chrom), farbige Rillen.
-- **Spitze:** Länge, Schliff (glatt, geriffelt, Diamant), schwarz beschichtet.
-- **Schaft:** Nylon, Aluminium, Carbon (mit Alu-Top), Titan; Länge; Farbe.
-- **Flight:** Form (Standard, Klein Standard, Slim, Kite, Birne), Folienstärke, Motiv (einfarbig, zweifarbig,
-  Streifen, Rand, Flammen, Punkte, Schachbrett, Trikolore, Verlauf, Zielscheibe, Stern), drei Farben,
-  bis zu drei Initialen, glänzend/matt.
+- die fünf Pfeile der Website: **Torpedo Pro** (22 g), **Stealth** (24 g), **Goldfinger** (23 g),
+  **Old School** (20 g), **Ice** (21 g)
+- neun Pfeile **im Stil bekannter Profis** (Namen bewusst abgewandelt, keine echten Spieler oder offiziellen Darts):
+  *Luke Lidler*, *Mike van Gerben*, *Phil Tayler*, *Gerwin Preis*, *Peter Rite*, *Luke Humfrey*, *Mike Smyth*,
+  *Fallon Shamrock*, *Ray van Barnfeld*
 
-Die Werte unten zeigen das **echte Gewicht** (Barrel + Spitze, so wie es auf der Verpackung steht), das
-Gesamtgewicht, die Länge und den Schwerpunkt. Alles wird aus der tatsächlichen Geometrie und der Dichte der
-Materialien integriert – dieselben Profile erzeugen auch das 3D-Modell. Ein 48 × 6,8 mm Barrel aus 90 % Tungsten
-wiegt so z. B. realistische ~23 g, ein 50 × 8,6 mm Messing-Barrel ~18 g.
-
-Änderungen werden automatisch gespeichert (`dart_designs.json` im `Application.persistentDataPath`).
-„Testwurf“ startet sofort ein Training mit dem Dart. Im Spiel-Setup wählt jeder Spieler seinen eigenen Dart.
-Menü **DARTFORGE → Gespeicherte Darts zurücksetzen** stellt die Vorlagen wieder her.
+Einstellbar sind Barrel (Material von Messing bis 97 % Tungsten, fünf Formen, sechs Griffzonen, neun
+Beschichtungen), Spitze, Schaft (Nylon, Alu, Carbon, Titan) und Flight (fünf Formen, elf Motive, drei Farben,
+Initialen). Das angezeigte **Gewicht** wird aus der echten Geometrie und Materialdichte berechnet – ein
+48 × 6,8 mm Barrel aus 90 % Tungsten wiegt realistische ~23 g. „Testwurf“ startet sofort ein Training mit dem Dart.
 
 ## Was das Spiel realistisch macht
 
-- **Board nach WDF/PDC-Maßen:** 451 mm Durchmesser, Bull 12,7 / 31,8 mm, Triple 99–107 mm, Double 162–170 mm,
-  Board-Mitte 1,73 m hoch, Abwurflinie 2,37 m. Zahlenfolge 20-1-18-4-13-6-10-15-2-17-3-19-7-16-8-11-14-9-12-5.
-- **Sisal-Textur** mit Faserenden, Faserbündeln, ungleichmäßiger Färbung, Kontaktschatten an den Drähten,
-  Abnutzung rund um T20/Bull/T19 und alten Einstichlöchern (einstellbar), 2K oder 4K, plus Normal-Map.
+- **Board nach WDF/PDC-Maßen:** 451 mm Durchmesser, Board-Mitte 1,73 m hoch, Abwurflinie 2,37 m.
+- **Sisal-Textur** mit Faserbündeln, Abnutzung rund um T20/Bull/T19 und alten Einstichlöchern (2K oder 4K).
 - **3D-Drahtspinne und Drahtzahlen** aus Metall mit Reflexionen.
-- **Flugphysik (6 Freiheitsgrade):** Schwerkraft, Luftwiderstand, Normalkräfte an Flights, Barrel und Schaft
-  (auch bei großen Anstellwinkeln), daraus Stabilität und Dämpfung; Kreiseleffekt der Drehung. Darts
-  „schwänzeln“ nach unsauberem Abwurf und kommen mit leicht hängendem Heck im Board an. 1 % mehr Wurftempo
-  bedeutet ~1 cm höher im Board – wie in echt.
-- **Aufprall:** Eindringtiefe abhängig von der Energie, Nachschwingen im Board, Durchhängen durch das Eigengewicht,
-  Abpraller an Drähten (etwa einer von 200 Darts um die T20), Abrutschen vom Draht ins Nachbarfeld,
-  Treffer auf Flights, Schaft oder Barrel bereits steckender Darts, „Robin Hood“, Catchring, Schrank, Wand, Boden.
-  Herunterfallende Darts klappern physikalisch über den Boden.
-- **Licht & Bild:** Board-Strahler mit weichen Schatten oder LED-Ringlicht, Pendelleuchten, rotes DARTFORGE-Neon,
-  DARTFORGE-Aufdruck auf dem Fangring,
-  Echtzeit-Reflexionen, ACES-Tonemapping, Bloom, Tiefenunschärfe, Vignette, Filmkorn.
-- **Sound:** Alle Geräusche werden beim Start synthetisiert – das dumpfe „Tock“ im Sisal, das metallische „Pling“
-  am Draht, Klappern am Boden, Applaus bei 180 und Game Shot, leise Kneipenatmosphäre.
+- **Flugphysik mit 6 Freiheitsgraden:** Schwerkraft, Luftwiderstand, Kräfte an Flights, Barrel und Schaft,
+  Kreiseleffekt. 1 % mehr Wurftempo bedeutet ~1 cm höher im Board – wie in echt.
+- **Aufprall:** Eindringtiefe nach Energie, Nachschwingen, Abpraller am Draht, Treffer auf steckende Darts,
+  herunterfallende Darts klappern über den Boden.
+- **Licht & Sound:** Board-Strahler oder LED-Ringlicht, DARTFORGE-Neon, Bloom und Tiefenunschärfe; alle Geräusche
+  werden beim Start synthetisiert.
 
-## Projektstruktur
+## Projektaufbau
+
+| Ordner | Inhalt |
+| --- | --- |
+| `Assets/DartGame/` | **das Spiel**: Code, Szene, Schriften, UI-Theme, Tests |
+| `Assets/Settings/` | Render-Einstellungen (URP) |
+| `website/` | die DARTFORGE-Website (Vite + React + three.js) |
+| `docs/images/` | Bilder für diese Seite |
 
 ```
 Assets/DartGame/
-  Scenes/DartGame.unity         Szene (enthält nur den DartGameBootstrap)
-  Scripts/                      Assembly DartGame.Runtime
-    Board/                      Board-Geometrie, Wertung, Board-Objekt
-    Darts/                      Dart-Design, Profile, Massen-/Aero-Modell, Bibliothek, Darstellung
-    Physics/                    Flugsimulation, Abwurf-Löser, Aufprall, Flugobjekt
-    Gameplay/                   Regeln (X01, Cricket, Shanghai, Bob's 27 …), Checkout, CPU, Wurf, Spielablauf, Kamera, Pfeil-Editor
-    Procedural/                 Meshes, Texturen (Sisal, Holz, Flights, Kreide …), Strich-Schrift
-    Environment/                Raum, Licht, Post-Processing
-    Audio/                      Klangsynthese und Wiedergabe
-    UI/                         Menüs und HUD (UI Toolkit)
-  Editor/                       Menü „DARTFORGE“ (Szene öffnen, Desktop-Spiel bauen)
-  Tests/Editor/                 EditMode-Tests (Wertung, Regeln, Checkouts, Physik, Meshes, Texturen, Sounds)
-  Resources/DartGame/           Basis-Materialien (URP Lit), UI-Theme, PanelSettings, Schriften (Fonts/)
-website/                        Quellcode der DARTFORGE-Website (Vite + React + three.js)
+  Scenes/DartGame.unity     Szene (enthält nur den DartGameBootstrap)
+  Scripts/
+    Board/                  Geometrie, Wertung
+    Darts/                  Design, Profile, Massen-/Aero-Modell, Bibliothek
+    Physics/                Flugsimulation, Aufprall
+    Gameplay/               Regeln, Checkout, CPU, Wurf, Kamera, Pfeil-Editor
+    Procedural/             Meshes, Texturen, Strich-Schrift
+    Environment/ Audio/ UI/ Raum & Licht, Klangsynthese, Menüs (UI Toolkit)
+  Editor/                   Menü „DARTFORGE“ (Szene öffnen, Desktop-Spiel bauen)
+  Tests/Editor/             EditMode-Tests (Window → General → Test Runner)
 ```
 
-Die Tests laufen im **Test Runner** (Window → General → Test Runner → EditMode).
+## Probleme & Lösungen
 
-Das ursprüngliche Multiplayer-Template des Projekts bleibt unverändert erhalten; das Dartspiel ist davon
-unabhängig.
-
-## Hinweise
-
-- Getestet wurde die Logik (Wertung, Regeln inkl. Shanghai und Bob's 27, Checkouts, Physik, Gewichte der
-  Website- und Profi-Pfeile, Mesh-Orientierung, Texturen, Klangsynthese) mit 44 automatischen Tests. Ein Durchlauf im
-  Unity-Editor selbst war in der Entwicklungsumgebung nicht möglich – falls beim ersten Öffnen oder beim Build
-  etwas auffällt, bitte die Konsole prüfen.
-- Das Spiel heißt jetzt im ganzen Projekt **DARTFORGE** (Produktname, Fenstertitel, Menü). Weil Unity den
-  Speicherordner nach Firma/Produkt benennt, werden vorher gebaute Darts beim ersten Start automatisch aus dem
-  alten Ordner („DefaultCompany/My project (1)“) übernommen.
-- Die Einstellung „Ultra-Texturen 4K“ und „Board-Abnutzung“ wirken beim nächsten Start.
+- **Rote Fehler beim ersten Öffnen** (`DirectoryNotFoundException … Library\PackageCache`): Der Projektpfad ist zu
+  lang (Windows erlaubt 260 Zeichen). Unity schließen, Projekt nach `C:\DARTFORGE` verschieben, dort den Ordner
+  `Library` löschen und im Unity Hub neu hinzufügen.
+- **Darts zurücksetzen:** Menü **DARTFORGE → Gespeicherte Darts zurücksetzen**. Gespeichert werden sie unter
+  `%USERPROFILE%\AppData\LocalLow\Tarik\DARTFORGE`.
+- **Sonst etwas komisch?** Einen Screenshot der Console (Window → General → Console) machen und mitschicken.
 
 ## Danksagung
 
@@ -209,3 +164,7 @@ Die Strich-Schrift (Board-Zahlen, Neon-Schild, Kreidetafel, Flight-Initialen) ba
 Standards. The format of the Font data in this distribution was originally created by James Hurt, Cognition,
 Inc., 900 Technology Park Drive, Billerica, MA 01821.* SVG-Umwandlung von Windell H. Oskay
 (Evil Mad Scientist Laboratories), bereitgestellt im MIT-lizenzierten Paket „hersheytext“.
+
+---
+
+<p align="center"><sub>DARTFORGE · ein Unity-Projekt von Tarik</sub></p>

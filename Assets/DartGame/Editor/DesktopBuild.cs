@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEditor;
@@ -28,7 +27,7 @@ namespace DartGame.Editor
         const string DeclinedUpdateKey = "DartForge.DeclinedUpdateHash";
         const string IconPath = "Assets/DartGame/Editor/Generated/DartForgeIcon.png";
         const string BuildInfoFile = "build-info.txt";
-        public const string RepositoryUrl = "https://github.com/tarikokanovic014/My-project-1";
+        public const string RepositoryUrl = "https://github.com/tarikokanovic014/DARTFORGE";
 
         static double s_OfferAt;
 
@@ -160,18 +159,7 @@ namespace DartGame.Editor
                 options = BuildOptions.None
             };
 
-            // The original FPS template keeps content in Addressables. The dart game does not use it, so skip
-            // building it with the player: faster build, fewer things that can go wrong.
-            object addressablesBefore = SetAddressablesBuildWithPlayer("DoNotBuildWithPlayer");
-            BuildReport report;
-            try
-            {
-                report = BuildPipeline.BuildPlayer(options);
-            }
-            finally
-            {
-                if (addressablesBefore != null) SetAddressablesBuildWithPlayer(addressablesBefore.ToString());
-            }
+            BuildReport report = BuildPipeline.BuildPlayer(options);
 
             if (report == null || report.summary.result != BuildResult.Succeeded)
             {
@@ -228,7 +216,7 @@ namespace DartGame.Editor
                 ProductName + " aktualisieren",
                 "Am einfachsten mit GitHub Desktop (kostenlos):\n\n" +
                 "Einmalig:\n1. GitHub Desktop installieren und mit deinem GitHub-Konto anmelden.\n" +
-                "2. File → Clone repository → My-project-1 auswählen → Clone.\n" +
+                "2. File → Clone repository → DARTFORGE auswählen, Local path C:\\DARTFORGE → Clone.\n" +
                 "3. Im Unity Hub: Add → Add project from disk → den geklonten Ordner wählen.\n\n" +
                 "Jedes Update:\n1. GitHub Desktop öffnen → „Fetch origin“ → „Pull origin“.\n" +
                 "2. Projekt in Unity öffnen → Unity fragt „Desktop-Spiel aktualisieren?“ → Ja.\n\n" +
@@ -404,29 +392,6 @@ namespace DartGame.Editor
                 importer.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
-        }
-
-        /// <summary>
-        /// Sets AddressableAssetSettings.BuildAddressablesWithPlayerBuild via reflection (no hard dependency on
-        /// the Addressables editor assembly). Returns the previous value, or null if Addressables is not there.
-        /// </summary>
-        static object SetAddressablesBuildWithPlayer(string optionName)
-        {
-            try
-            {
-                var defaultObject = Type.GetType("UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject, Unity.Addressables.Editor");
-                var settings = defaultObject?.GetProperty("Settings", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
-                var prop = settings?.GetType().GetProperty("BuildAddressablesWithPlayerBuild", BindingFlags.Public | BindingFlags.Instance);
-                if (prop == null || !prop.CanWrite) return null;
-                object before = prop.GetValue(settings);
-                prop.SetValue(settings, Enum.Parse(prop.PropertyType, optionName));
-                return before;
-            }
-            catch (Exception e)
-            {
-                Debug.Log("DARTFORGE: Addressables-Einstellung nicht geändert (" + e.Message + ").");
-                return null;
-            }
         }
 
         static void ReportFailure(BuildReport report)

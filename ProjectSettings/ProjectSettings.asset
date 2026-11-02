@@ -150,8 +150,7 @@ PlayerSettings:
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
   bundleVersion: 0.1.0
-  preloadedAssets:
-  - {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  preloadedAssets: []
   metroInputSource: 0
   wsaTransparentSwapchain: 0
   xboxOneDisableKinectGpuReservation: 1
@@ -172,7 +171,7 @@ PlayerSettings:
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.UnityTechnologies.com.unity.template.urpblank
-    Standalone: com.Unity.Multiplayer-FPS
+    Standalone: com.Tarik.DARTFORGE
     iPhone: com.Unity-Technologies.com.unity.template.urp-blank
   buildNumber:
     Standalone: 0
@@ -263,8 +262,8 @@ PlayerSettings:
   appleEnableProMotion: 0
   shaderPrecisionModel: 0
   clonedFromGUID: 2842d6b5f00321040b2beae2b70d73cb
-  templatePackageId: com.unity.template.multiplayer-fps@1.0.9
-  templateDefaultScene: Assets/Scenes/MainMenu.unity
+  templatePackageId: 
+  templateDefaultScene: Assets/DartGame/Scenes/DartGame.unity
   useCustomMainManifest: 0
   useCustomLauncherManifest: 0
   useCustomMainGradleTemplate: 0
@@ -836,7 +835,6 @@ PlayerSettings:
   webEnableSubmoduleStrippingCompatibility: 0
   webProgressiveAssetLoading: 0
   scriptingDefineSymbols:
-    Server: UNITY_SERVER;UGS_SERVER
     Standalone: 
   additionalCompilerArguments: {}
   platformArchitecture: {}
@@ -941,7 +939,7 @@ PlayerSettings:
   cloudProjectId: 
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: FPSSample2
+  projectName: DARTFORGE
   organizationId: 
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
