@@ -73,6 +73,8 @@ Spiel entstanden ist. Lies sie zuerst, dann die `README.md` (beschreibt das Spie
   und schreibt `build-info.txt` (Version + MD5 über `.cs/.tss/.ttf/.asmdef` von `Assets/DartGame`). Beim Öffnen des
   Projekts fragt Unity automatisch: erster Build (einmal pro Version) bzw. „Desktop-Spiel aktualisieren?“, wenn
   sich der Hash geändert hat. Updates holt Tarik am besten mit GitHub Desktop (Menü „Neue Version holen“).
+  Seit 1.3.1 prüft der Build vorher, ob `DARTFORGE.exe` noch läuft, und schließt es auf Nachfrage (sonst kam
+  „Copying the file failed … being used by another process“ für `DARTFORGE.exe`/`dstorage.dll`).
 - **UI-Details:** `DartPanelSettings.asset` hat `forceGammaRendering: 1`, damit Transparenz wie im Browser aussieht
   (im Linear-Farbraum wirkten Panels durchsichtig/grau). Flächen trotzdem deckend (`UIKit.Card`, `UIKit.Tint`).
   Dropdowns/Textfelder/Slider/Toggles/Scrollbars sind in `Resources/DartGame/DartTheme.tss` dunkel gestylt.

@@ -146,6 +146,8 @@ namespace DartGame.Editor
                 return;
             }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            // Windows locks the files of a running game: the old DARTFORGE.exe cannot be overwritten while it is open.
+            if (!EnsureGameClosed()) return;
 
             ApplyPlayerSettings();
             Directory.CreateDirectory(BuildFolder);
@@ -394,6 +396,125 @@ namespace DartGame.Editor
             return AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
         }
 
+        /// <summary>Running DARTFORGE processes (the desktop game). Errors (no access) count as "not running".</summary>
+        static List<Process> RunningGames()
+        {
+            var list = new List<Process>();
+            try
+            {
+                foreach (var p in Process.GetProcessesByName(ProductName))
+                {
+                    try
+                    {
+                        if (!p.HasExited) list.Add(p);
+                    }
+                    catch (Exception)
+                    {
+                        // Process belongs to someone else or is gone already.
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("DARTFORGE: Laufende Spiele konnten nicht geprüft werden: " + e.Message);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Makes sure the desktop game is closed and its files can be overwritten. Asks before closing the game.
+        /// Returns false if the build should not start.
+        /// </summary>
+        static bool EnsureGameClosed()
+        {
+            var running = RunningGames();
+            if (running.Count > 0)
+            {
+                bool close = EditorUtility.DisplayDialog(ProductName,
+                    "DARTFORGE läuft gerade noch (das Desktop-Spiel ist offen).\n\n" +
+                    "Solange das Spiel offen ist, sperrt Windows seine Dateien und die neue Version kann nicht gebaut werden. " +
+                    "Soll Unity das Spiel jetzt schließen?",
+                    "Spiel schließen und bauen", "Abbrechen");
+                if (!close) return false;
+                foreach (var p in running)
+                {
+                    try
+                    {
+                        if (p.HasExited) continue;
+                        p.CloseMainWindow();
+                        if (!p.WaitForExit(3000))
+                        {
+                            p.Kill();
+                            p.WaitForExit(3000);
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogWarning("DARTFORGE: Spiel konnte nicht geschlossen werden: " + e.Message);
+                    }
+                }
+            }
+
+            // Even after the game has quit, Windows needs a moment to release the files.
+            while (true)
+            {
+                string locked = WaitForUnlockedFiles(5f);
+                if (locked == null) return true;
+                bool retry = EditorUtility.DisplayDialog(ProductName,
+                    "Diese Datei ist noch gesperrt:\n" + locked + "\n\n" +
+                    "Meistens ist DARTFORGE noch offen (auch unten in der Taskleiste oder im Task-Manager nachsehen). " +
+                    "Spiel schließen und dann auf „Nochmal versuchen“ klicken.",
+                    "Nochmal versuchen", "Abbrechen");
+                if (!retry) return false;
+                foreach (var p in RunningGames())
+                {
+                    try
+                    {
+                        p.Kill();
+                        p.WaitForExit(3000);
+                    }
+                    catch (Exception)
+                    {
+                        // Ignore, the lock check below tells whether it worked.
+                    }
+                }
+            }
+        }
+
+        /// <summary>Waits until the player files can be opened exclusively. Returns the still locked file or null.</summary>
+        static string WaitForUnlockedFiles(float seconds)
+        {
+            if (!Directory.Exists(BuildFolder)) return null;
+            var files = new List<string> { PlayerPath };
+            foreach (string name in new[] { "UnityPlayer.dll", "dstorage.dll", "dstoragecore.dll", "UnityCrashHandler64.exe" })
+                files.Add(Path.Combine(BuildFolder, name));
+            var watch = Stopwatch.StartNew();
+            while (true)
+            {
+                string locked = null;
+                foreach (string f in files)
+                {
+                    if (!File.Exists(f)) continue;
+                    try
+                    {
+                        using (new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+                    }
+                    catch (IOException)
+                    {
+                        locked = f;
+                        break;
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        locked = f;
+                        break;
+                    }
+                }
+                if (locked == null || watch.Elapsed.TotalSeconds > seconds) return locked;
+                System.Threading.Thread.Sleep(250);
+            }
+        }
+
         static void ReportFailure(BuildReport report)
         {
             var errors = new StringBuilder();
@@ -411,6 +532,15 @@ namespace DartGame.Editor
             }
             string text = "Der Build hat nicht geklappt.";
             if (report != null && report.summary.result == BuildResult.Cancelled) text = "Der Build wurde abgebrochen.";
+            if (errors.ToString().Contains("being used by another process"))
+            {
+                text = "Der Build hat nicht geklappt, weil Dateien im Spiel-Ordner noch benutzt werden – meistens ist " +
+                       "DARTFORGE noch offen.\n\nSpiel schließen (auch im Task-Manager nachsehen) und " +
+                       "DARTFORGE → Desktop-Spiel bauen noch einmal klicken.";
+                Debug.LogError("DARTFORGE: " + text + "\n" + errors);
+                EditorUtility.DisplayDialog(ProductName, text, "OK");
+                return;
+            }
             if (count > 0) text += "\n\nFehler:\n" + errors;
             text += "\n\nDie vollständige Meldung steht in der Console (Window → General → Console). " +
                     "Schick sie mir gerne, dann behebe ich das.";
