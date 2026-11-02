@@ -20,7 +20,54 @@ namespace DartGame
     public enum BoardLighting
     {
         Spot,
-        LedRing
+        LedRing,
+        /// <summary>Two stage spots from the left and right (tournament look, almost no shadows).</summary>
+        Stage
+    }
+
+    /// <summary>Where the board hangs (the "Kulisse").</summary>
+    public enum Venue
+    {
+        Bar,
+        Arena,
+        Basement,
+        LivingRoom
+    }
+
+    /// <summary>Colours of the printed board face.</summary>
+    public enum BoardColors
+    {
+        Classic,
+        Champion,
+        Retro,
+        Midnight
+    }
+
+    public enum SpiderStyle
+    {
+        /// <summary>Round steel wire (classic).</summary>
+        Round,
+        /// <summary>Thin blade wires: less metal, fewer reflections.</summary>
+        Blade,
+        /// <summary>Black coated wires.</summary>
+        Black
+    }
+
+    public enum NumberRingStyle
+    {
+        SilverWire,
+        GoldWire,
+        /// <summary>Flat black ring with bold white print (best readable).</summary>
+        PrintedWhite
+    }
+
+    public enum SurroundColor
+    {
+        Black,
+        Red,
+        Blue,
+        Green,
+        Grey
     }
 
     /// <summary>Player preferences, persisted in PlayerPrefs.</summary>
@@ -39,6 +86,12 @@ namespace DartGame
         public bool ambience = true;
         public bool closeUpAfterVisit = true;
         public float fieldOfView = 26f;
+        public Venue venue = Venue.Bar;
+        public BoardColors boardColors = BoardColors.Classic;
+        public SpiderStyle spider = SpiderStyle.Round;
+        public NumberRingStyle numberRing = NumberRingStyle.SilverWire;
+        public SurroundColor surround = SurroundColor.Black;
+        public bool surroundLogo = true;
 
         const string Prefix = "DartGame.";
 
@@ -58,6 +111,12 @@ namespace DartGame
             s.ambience = PlayerPrefs.GetInt(Prefix + "ambience", s.ambience ? 1 : 0) == 1;
             s.closeUpAfterVisit = PlayerPrefs.GetInt(Prefix + "closeUpAfterVisit", s.closeUpAfterVisit ? 1 : 0) == 1;
             s.fieldOfView = PlayerPrefs.GetFloat(Prefix + "fieldOfView", s.fieldOfView);
+            s.venue = (Venue)PlayerPrefs.GetInt(Prefix + "venue", (int)s.venue);
+            s.boardColors = (BoardColors)PlayerPrefs.GetInt(Prefix + "boardColors", (int)s.boardColors);
+            s.spider = (SpiderStyle)PlayerPrefs.GetInt(Prefix + "spider", (int)s.spider);
+            s.numberRing = (NumberRingStyle)PlayerPrefs.GetInt(Prefix + "numberRing", (int)s.numberRing);
+            s.surround = (SurroundColor)PlayerPrefs.GetInt(Prefix + "surround", (int)s.surround);
+            s.surroundLogo = PlayerPrefs.GetInt(Prefix + "surroundLogo", s.surroundLogo ? 1 : 0) == 1;
             s.Clamp();
             return s;
         }
@@ -78,6 +137,12 @@ namespace DartGame
             PlayerPrefs.SetInt(Prefix + "ambience", ambience ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "closeUpAfterVisit", closeUpAfterVisit ? 1 : 0);
             PlayerPrefs.SetFloat(Prefix + "fieldOfView", fieldOfView);
+            PlayerPrefs.SetInt(Prefix + "venue", (int)venue);
+            PlayerPrefs.SetInt(Prefix + "boardColors", (int)boardColors);
+            PlayerPrefs.SetInt(Prefix + "spider", (int)spider);
+            PlayerPrefs.SetInt(Prefix + "numberRing", (int)numberRing);
+            PlayerPrefs.SetInt(Prefix + "surround", (int)surround);
+            PlayerPrefs.SetInt(Prefix + "surroundLogo", surroundLogo ? 1 : 0);
             PlayerPrefs.Save();
         }
 
@@ -87,11 +152,45 @@ namespace DartGame
             boardWear = Mathf.Clamp01(boardWear);
             masterVolume = Mathf.Clamp01(masterVolume);
             fieldOfView = Mathf.Clamp(fieldOfView, 14f, 45f);
+            lighting = ClampEnum(lighting, LightingNames.Length);
+            venue = ClampEnum(venue, VenueNames.Length);
+            boardColors = ClampEnum(boardColors, BoardColorNames.Length);
+            spider = ClampEnum(spider, SpiderNames.Length);
+            numberRing = ClampEnum(numberRing, NumberRingNames.Length);
+            surround = ClampEnum(surround, SurroundNames.Length);
         }
+
+        static T ClampEnum<T>(T value, int count) where T : System.Enum
+        {
+            int i = System.Convert.ToInt32(value);
+            return i >= 0 && i < count ? value : (T)System.Enum.ToObject(typeof(T), 0);
+        }
+
+        /// <summary>The look of the board (everything except the venue and the light).</summary>
+        public BoardAppearance Appearance => new BoardAppearance
+        {
+            Colors = boardColors,
+            Spider = spider,
+            Numbers = numberRing,
+            Surround = surround,
+            Logo = surroundLogo
+        };
 
         public static readonly string[] ThrowControlNames = { "Realistisch (Wurfgeste)", "Einfach (Klick)" };
         public static readonly string[] DifficultyNames = { "Einsteiger", "Fortgeschritten", "Profi (realistisch)" };
-        public static readonly string[] LightingNames = { "Board-Strahler", "LED-Ringlicht" };
+        public static readonly string[] LightingNames = { "Board-Strahler", "LED-Ringlicht", "Bühnenlicht" };
+        public static readonly string[] VenueNames = { "Dart-Bar", "Turnier-Bühne", "Hobbykeller", "Wohnzimmer" };
+        public static readonly string[] VenueDescriptions =
+        {
+            "Dunkle Kneipe mit Neon, Pendelleuchten und Kreidetafeln im Schrank.",
+            "Wie im Fernsehen: schwarze Bühne, rote LED-Streifen und Anzeigetafeln neben dem Board.",
+            "Ziegelwand, Betonboden, Leuchtstoffröhre und eine zerschossene Spanplatte hinter dem Board.",
+            "Tapete, Holzvertäfelung, Teppich, Stehlampe und ein klassischer Nussbaum-Schrank."
+        };
+        public static readonly string[] BoardColorNames = { "Klassisch", "Champion", "Retro", "Midnight" };
+        public static readonly string[] SpiderNames = { "Rund (klassisch)", "Blade (dünn)", "Schwarz" };
+        public static readonly string[] NumberRingNames = { "Silberdraht", "Golddraht", "Weiß gedruckt" };
+        public static readonly string[] SurroundNames = { "Schwarz", "Rot", "Blau", "Grün", "Grau" };
 
         /// <summary>How strongly the speed error of the flick is transmitted to the dart.</summary>
         public float SpeedErrorFactor => difficulty == Difficulty.Beginner ? 0.22f : difficulty == Difficulty.Advanced ? 0.45f : 0.8f;

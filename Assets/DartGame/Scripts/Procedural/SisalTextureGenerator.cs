@@ -24,12 +24,6 @@ namespace DartGame
             public float Depth;
         }
 
-        // sRGB base colours of a tournament board.
-        static readonly Vector3 k_Black = new Vector3(0.075f, 0.07f, 0.066f);
-        static readonly Vector3 k_Cream = new Vector3(0.9f, 0.82f, 0.64f);
-        static readonly Vector3 k_Red = new Vector3(0.72f, 0.1f, 0.1f);
-        static readonly Vector3 k_Green = new Vector3(0.05f, 0.44f, 0.22f);
-
         static readonly Vector4[] k_WearZones =
         {
             // x, y (m), weight, sigma (m)
@@ -41,8 +35,9 @@ namespace DartGame
             new Vector4(0f, 0f, 0f, 0f), // T18
         };
 
-        public static Result Generate(int size, float wear, int seed)
+        public static Result Generate(int size, float wear, int seed, BoardColors colors = BoardColors.Classic)
         {
+            var palette = BoardPalette.Face(colors);
             var zones = (Vector4[])k_WearZones.Clone();
             Vector2 t19 = BoardGeometry.TargetPoint(19, 3);
             Vector2 d16 = BoardGeometry.TargetPoint(16, 2);
@@ -91,16 +86,16 @@ namespace DartGame
 
                     Vector3 baseColor;
                     bool outer = r > BoardGeometry.DoubleOuterRadius;
-                    if (r <= BoardGeometry.InnerBullRadius) baseColor = k_Red;
-                    else if (r <= BoardGeometry.OuterBullRadius) baseColor = k_Green;
-                    else if (outer) baseColor = k_Black;
+                    if (r <= BoardGeometry.InnerBullRadius) baseColor = palette.InnerBull;
+                    else if (r <= BoardGeometry.OuterBullRadius) baseColor = palette.OuterBull;
+                    else if (outer) baseColor = palette.Outer;
                     else
                     {
                         int sector = BoardGeometry.SectorIndexAt(p);
                         bool dark = BoardGeometry.IsDarkSector(sector);
                         bool ring = (r > BoardGeometry.TrebleInnerRadius && r <= BoardGeometry.TrebleOuterRadius) ||
                                     (r > BoardGeometry.DoubleInnerRadius && r <= BoardGeometry.DoubleOuterRadius);
-                        baseColor = ring ? (dark ? k_Red : k_Green) : (dark ? k_Black : k_Cream);
+                        baseColor = ring ? (dark ? palette.RingOnDark : palette.RingOnLight) : (dark ? palette.Dark : palette.Light);
                     }
 
                     float lum = Luma(baseColor);

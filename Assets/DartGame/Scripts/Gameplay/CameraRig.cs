@@ -9,7 +9,9 @@ namespace DartGame
         Throw,
         Spectator,
         CloseUp,
-        Workshop
+        Workshop,
+        /// <summary>Wider view for the "Board &amp; Kulisse" page: board on the right, a lot of the venue visible.</summary>
+        Showcase
     }
 
     /// <summary>Owns the main camera and blends smoothly between the game's viewpoints.</summary>
@@ -137,6 +139,14 @@ namespace DartGame
                     pos = WorkshopTarget - orbit * Vector3.forward * WorkshopDistance;
                     rot = Quaternion.LookRotation(WorkshopTarget - pos, Vector3.up);
                     fov = 32f;
+                    break;
+                }
+                case CameraMode.Showcase:
+                {
+                    float s = t * 0.06f;
+                    pos = new Vector3(0.62f + Mathf.Sin(s) * 0.08f, 1.66f + Mathf.Sin(s * 1.3f) * 0.03f, -2.05f);
+                    rot = Quaternion.LookRotation(board + new Vector3(-0.52f, -0.06f, 0f) - pos, Vector3.up);
+                    fov = 40f;
                     break;
                 }
                 default:

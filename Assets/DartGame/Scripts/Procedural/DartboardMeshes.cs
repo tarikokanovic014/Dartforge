@@ -48,11 +48,13 @@ namespace DartGame
             return mesh;
         }
 
-        /// <summary>The wire spider: ring wires and 20 radial wires.</summary>
-        public static MeshData Spider(int ringSegments = 256, int sides = 8)
+        /// <summary>The wire spider: ring wires and 20 radial wires. Blade wires are thinner and diamond shaped.</summary>
+        public static MeshData Spider(SpiderStyle style = SpiderStyle.Round, int ringSegments = 256)
         {
             var mesh = new MeshData();
-            float wr = BoardGeometry.WireRadius;
+            bool blade = style == SpiderStyle.Blade;
+            int sides = blade ? 4 : 8;
+            float wr = BoardGeometry.WireRadius * (blade ? 0.68f : 1f);
             float z = -wr * WireProtrusion + wr * 0f;
             foreach (float radius in BoardGeometry.RingWireRadii)
             {
@@ -70,6 +72,67 @@ namespace DartGame
                 MeshBuilders.Tube(mesh, pts, wr * 0.9f, sides);
             }
             return mesh;
+        }
+
+        /// <summary>Flat black plastic ring under printed numbers (just in front of the board face).</summary>
+        public const float NumberPlateInner = BoardGeometry.DoubleOuterRadius + 0.0026f;
+        public const float NumberPlateOuter = BoardGeometry.BoardRadius - 0.0018f;
+        public const float NumberPlateZ = -0.0011f;
+
+        public static MeshData NumberPlate(int segments = 160)
+        {
+            var mesh = new MeshData();
+            var p = new List<ProfilePoint>
+            {
+                new ProfilePoint(0f, NumberPlateInner, 0f, -1f, 0f),
+                new ProfilePoint(NumberPlateZ, NumberPlateInner, 0f, -1f, 0f),
+                new ProfilePoint(NumberPlateZ, NumberPlateInner, -1f, 0f, 0f, 0, true),
+                new ProfilePoint(NumberPlateZ, NumberPlateOuter, -1f, 0f, 1f),
+                new ProfilePoint(NumberPlateZ, NumberPlateOuter, 0f, 1f, 0f, 0, true),
+                new ProfilePoint(0f, NumberPlateOuter, 0f, 1f, 0f),
+            };
+            MeshBuilders.Lathe(mesh, p, segments);
+            return mesh;
+        }
+
+        /// <summary>Bold flat numbers printed on the number plate (best readable from the oche).</summary>
+        public static MeshData PrintedNumbers()
+        {
+            var mesh = new MeshData();
+            float cap = NumberCapHeight * 1.08f;
+            float z = NumberPlateZ - 0.0003f;
+            for (int i = 0; i < 20; i++)
+            {
+                string text = BoardGeometry.Numbers[i].ToString();
+                var strokes = StrokeFont.Layout(text, 0.16f);
+                var bounds = StrokeFont.Bounds(strokes);
+                Vector2 center = BoardGeometry.PointAt(BoardGeometry.SectorCenterAngle(i), BoardGeometry.NumberRingRadius);
+                Vector2 offset = center - new Vector2(bounds.center.x, bounds.center.y) * cap;
+                foreach (var s in strokes)
+                {
+                    for (int k = 1; k < s.Count; k++)
+                        AddRibbon(mesh, offset + s[k - 1] * cap, offset + s[k] * cap, cap * 0.085f, z);
+                }
+            }
+            return mesh;
+        }
+
+        /// <summary>Flat ribbon (a printed line) facing the player.</summary>
+        public static void AddRibbon(MeshData mesh, Vector2 a, Vector2 b, float halfWidth, float z)
+        {
+            Vector3 n = Vector3.back;
+            Vector2 d = b - a;
+            float len = d.magnitude;
+            if (len < 1e-6f) return;
+            d /= len;
+            Vector2 side = new Vector2(-d.y, d.x) * halfWidth;
+            a -= d * halfWidth * 0.8f;
+            b += d * halfWidth * 0.8f;
+            int i0 = mesh.AddVertex(new Vector3(a.x - side.x, a.y - side.y, z), n, Vector2.zero);
+            int i1 = mesh.AddVertex(new Vector3(b.x - side.x, b.y - side.y, z), n, Vector2.zero);
+            int i2 = mesh.AddVertex(new Vector3(b.x + side.x, b.y + side.y, z), n, Vector2.zero);
+            int i3 = mesh.AddVertex(new Vector3(a.x + side.x, a.y + side.y, z), n, Vector2.zero);
+            MeshBuilders.AddOriented(mesh, 0, i0, i1, i2, i3);
         }
 
         /// <summary>3D wire numbers around the board (upright, like a tournament number ring).</summary>
@@ -109,21 +172,7 @@ namespace DartGame
             float z = SurroundFrontZ - 0.0004f;
             Vector3 n = Vector3.back;
 
-            void Ribbon(Vector2 a, Vector2 b, float halfWidth)
-            {
-                Vector2 d = b - a;
-                float len = d.magnitude;
-                if (len < 1e-6f) return;
-                d /= len;
-                Vector2 side = new Vector2(-d.y, d.x) * halfWidth;
-                a -= d * halfWidth * 0.8f;
-                b += d * halfWidth * 0.8f;
-                int i0 = mesh.AddVertex(new Vector3(a.x - side.x, a.y - side.y, z), n, Vector2.zero);
-                int i1 = mesh.AddVertex(new Vector3(b.x - side.x, b.y - side.y, z), n, Vector2.zero);
-                int i2 = mesh.AddVertex(new Vector3(b.x + side.x, b.y + side.y, z), n, Vector2.zero);
-                int i3 = mesh.AddVertex(new Vector3(a.x + side.x, a.y + side.y, z), n, Vector2.zero);
-                MeshBuilders.AddOriented(mesh, 0, i0, i1, i2, i3);
-            }
+            void Ribbon(Vector2 a, Vector2 b, float halfWidth) => AddRibbon(mesh, a, b, halfWidth, z);
 
             // Circle line.
             const float lineRadius = 0.3215f;
