@@ -97,17 +97,27 @@ namespace DartGame
             boardGo.transform.SetParent(transform, false);
             boardGo.transform.position = new Vector3(0f, BoardGeometry.CenterHeight, 0f);
             m_Board = boardGo.AddComponent<Dartboard>();
-            m_Board.Build(task.Result, m_Settings.Appearance);
+            try
+            {
+                m_Board.Build(task.Result, m_Settings.Appearance);
 
-            m_Throw = Child<ThrowController>("Throw Controller");
-            m_Throw.Init(m_Settings, m_Rig, m_Board, m_Ui.IsPointerOverUI);
-            m_Match = Child<MatchController>("Match");
-            m_Match.Init(m_Settings, m_Library, m_Board, m_Throw, m_Rig, m_Ui, m_Room);
-            m_Workshop = Child<WorkshopController>("Workshop");
-            m_Workshop.Init(m_Library, m_Rig, m_Ui, m_Room);
+                m_Throw = Child<ThrowController>("Throw Controller");
+                m_Throw.Init(m_Settings, m_Rig, m_Board, m_Ui.IsPointerOverUI);
+                m_Match = Child<MatchController>("Match");
+                m_Match.Init(m_Settings, m_Library, m_Board, m_Throw, m_Rig, m_Ui, m_Room);
+                m_Workshop = Child<WorkshopController>("Workshop");
+                m_Workshop.Init(m_Library, m_Rig, m_Ui, m_Room);
 
-            WireEvents();
-            ApplySettings();
+                WireEvents();
+                ApplySettings();
+            }
+            catch (System.Exception e)
+            {
+                // Never hang silently on the loading screen: say what happened.
+                Debug.LogError("DARTFORGE: Start fehlgeschlagen: " + e);
+                m_Ui.ShowLoading("Fehler beim Start – bitte Screenshot der Konsole schicken.", 1f);
+                yield break;
+            }
 
             m_Ui.ShowLoading("Poliere die Barrels ...", 0.95f);
             yield return null;

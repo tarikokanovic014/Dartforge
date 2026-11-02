@@ -59,14 +59,27 @@ namespace DartGame
         /// <summary>Builds everything (coroutine: the venue textures are generated on a worker thread).</summary>
         public IEnumerator Build(Venue venue, BoardLighting lighting)
         {
-            CreateSharedMaterials();
-            BuildMat();
-            BuildBoardLamp();
-            BuildLedRing();
-            BuildStageRig();
-            BuildProbe();
+            // Every part on its own: if one fails, the rest of the room (and the game) still starts.
+            Safe(CreateSharedMaterials, "Materialien");
+            Safe(BuildMat, "Matte und Oche");
+            Safe(BuildBoardLamp, "Board-Strahler");
+            Safe(BuildLedRing, "LED-Ring");
+            Safe(BuildStageRig, "Bühnenlicht");
+            Safe(BuildProbe, "Reflexionen");
             yield return SwitchVenue(venue);
-            SetLighting(lighting);
+            Safe(() => SetLighting(lighting), "Beleuchtung");
+        }
+
+        static void Safe(System.Action build, string what)
+        {
+            try
+            {
+                build();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("DARTFORGE: " + what + " konnte nicht gebaut werden: " + e);
+            }
         }
 
         /// <summary>Replaces the venue. The old one stays visible until the new textures are ready.</summary>
@@ -95,6 +108,10 @@ namespace DartGame
             try
             {
                 BuildVenue(venue, task.Result);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("DARTFORGE: Kulisse " + venue + " konnte nicht gebaut werden: " + e);
             }
             finally
             {
